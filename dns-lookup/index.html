@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNS Lookup Online (A, AAAA, MX, TXT, CNAME, NS) | Vincofer</title>
+  <meta name="description" content="Check live DNS records (A, AAAA, CNAME, MX, TXT, SPF/DMARC, NS, SOA, CAA) for any domain via Cloudflare DNS-over-HTTPS and Google Public DNS.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="shortcut icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://vincofer.com/dns-lookup/">
+  <link rel="alternate" hreflang="en" href="https://vincofer.com/dns-lookup/">
+  <link rel="alternate" hreflang="pt-BR" href="https://vincofer.com/consulta-dns/">
+  <link rel="alternate" hreflang="x-default" href="https://vincofer.com/dns-lookup/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DNS Lookup Online (A, AAAA, MX, TXT, CNAME, NS) | Vincofer">
+  <meta property="og:description" content="Check live DNS records (A, AAAA, CNAME, MX, TXT, SPF/DMARC, NS, SOA, CAA) for any domain via Cloudflare DNS-over-HTTPS and Google Public DNS.">
+  <meta property="og:url" content="https://vincofer.com/dns-lookup/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DNS Lookup Online (A, AAAA, MX, TXT, CNAME, NS) | Vincofer">
+  <meta name="twitter:description" content="Check live DNS records (A, AAAA, CNAME, MX, TXT, SPF/DMARC, NS, SOA, CAA) for any domain via Cloudflare DNS-over-HTTPS and Google Public DNS.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/config.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Free Online DNS Lookup Tool (A, AAAA, MX, TXT, CNAME, NS) - Vincofer", "url": "https://vincofer.com/dns-lookup/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web Browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Check live DNS records (A, AAAA, CNAME, MX, TXT, SPF/DMARC, NS, SOA, CAA) for any domain via Cloudflare DNS-over-HTTPS and Google Public DNS."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why don't my newly saved DNS changes appear yet?", "acceptedAnswer": {"@type": "Answer", "text": "DNS resolvers cache records according to their TTL (Time To Live). Wait for the previous TTL window to expire and query again."}}, {"@type": "Question", "name": "Can I check DMARC or DKIM TXT records?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — enter the full subdomain such as _dmarc.yourdomain.com and select TXT."}}, {"@type": "Question", "name": "Is this tool free and unlimited?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, it runs directly against public DNS-over-HTTPS resolvers from your browser."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://vincofer.com/"}, {"@type": "ListItem", "position": 2, "name": "Internet & DNS", "item": "https://vincofer.com/#cat-net"}, {"@type": "ListItem", "position": 3, "name": "DNS Lookup Tool", "item": "https://vincofer.com/dns-lookup/"}]}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2862430799907163"
+     crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYLP1S9KG7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZYLP1S9KG7');
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/logo.svg" alt="Vincofer" class="brand-logo" height="36">
+      </a>
+      <nav class="main-nav"><a href="../merge-pdf/">Merge PDF</a><a href="../barcode-generator/">Barcode</a><a href="../crop-image/">Crop Image</a><a href="../#tools">All Tools</a></nav>
+      <a class="lang-switch" onclick="try{localStorage.setItem('vf_lang_chosen','1');sessionStorage.setItem('vf_lang_chosen','1')}catch(e){}" href="../consulta-dns/">🌐 Português (BR)</a>
+    </div>
+  </header>
+  <main>
+    <div class="container-narrow">
+      <nav class="vf-breadcrumb" aria-label="Breadcrumb">
+        <a href="../">Home</a><span>/</span>
+        <a href="../#cat-net">Internet &amp; DNS</a><span>/</span>
+        <span>DNS Lookup Tool</span>
+      </nav>
+      <div class="tool-page-header">
+        <span class="tool-ribbon badge-blue">Cloudflare & Google DoH — Live DNS Query</span>
+        <h1>DNS Lookup Tool</h1>
+        <p>Inspect A, AAAA, CNAME, MX, TXT (SPF/verification), NS, SOA, and CAA records live via Cloudflare &amp; Google DoH.</p>
+      </div>
+      <div class="workspace-card">
+        <div id="v17-workspace" data-engine="dns-tool" data-locale="en" data-color="blue">
+          <div class="progress-box">Loading tool...</div>
+        </div>
+      </div>
+      <div class="ad-slot-wrapper" data-slot="0000000002">
+        <span class="ad-slot-label">Publicidade</span>
+        <div class="ad-slot-box"></div>
+      </div>
+      <section class="seo-card">
+        <h2>Verify DNS propagation, email MX records, and TXT verifications</h2>
+        <p style="color:var(--text-muted);line-height:1.68">Setting up GitHub Pages, Google Search Console TXT records, iCloud/Google Workspace email MX records, or Cloudflare DNS? Query all major DNS record types at once directly from your browser using official DNS-over-HTTPS endpoints.</p>
+        <div class="steps-grid" style="margin-top:20px"><div class="step-item"><span class="step-num">1</span><div><h3>Enter a domain</h3><p>Type any root domain or subdomain (e.g., vincofer.com or _dmarc.example.com).</p></div></div><div class="step-item"><span class="step-num">2</span><div><h3>Select ALL or one type</h3><p>Query A, AAAA, CNAME, MX, TXT, NS, SOA, and CAA simultaneously or filter by a single record.</p></div></div><div class="step-item"><span class="step-num">3</span><div><h3>Inspect values &amp; TTL</h3><p>Check exact target IPs, mail servers, verification strings, and TTL seconds.</p></div></div></div>
+        <div class="seo-grid"><div class="seo-box"><h3>Cloudflare + Google DoH</h3><p>Queries Cloudflare&#x27;s global 1.1.1.1 resolver first with automatic Google 8.8.8.8 fallback.</p></div><div class="seo-box"><h3>All 8 core record types</h3><p>Checks A, AAAA, CNAME, MX, TXT, NS, SOA, and CAA in parallel.</p></div><div class="seo-box"><h3>Great for site &amp; email setup</h3><p>Instantly verify Search Console TXT tokens, SPF/DKIM, and GitHub Pages A records.</p></div></div>
+        
+        <h3 style="margin:24px 0 8px;font-size:17px;font-weight:800">Practical Use Cases &amp; Known Limitations</h3>
+        <p style="color:var(--text-muted);line-height:1.68">Verify GitHub Pages A/CNAME records, Google Search Console domain TXT tokens, SPF/DKIM/DMARC email authentication strings, and MX mail routing during migrations. <strong>Known limitations:</strong> results reflect Cloudflare 1.1.1.1 / Google 8.8.8.8 recursive caches, so newly edited records may take up to one TTL cycle to refresh globally.</p>
+        <p style="margin-top:10px"><a class="chip" href="../guides/how-to-check-dns-records/" style="background:#eef2ff;border-color:#c7d2fe;color:#312e81">📖 Read: Complete Guide — How to Check DNS Records →</a></p>
+        <h3 style="margin:26px 0 6px;font-size:18px;font-weight:800">Frequently Asked Questions</h3>
+        <div class="vf-faq-list"><details class="vf-faq-item"><summary>Why don&#x27;t my newly saved DNS changes appear yet?</summary><p>DNS resolvers cache records according to their TTL (Time To Live). Wait for the previous TTL window to expire and query again.</p></details><details class="vf-faq-item"><summary>Can I check DMARC or DKIM TXT records?</summary><p>Yes — enter the full subdomain such as _dmarc.yourdomain.com and select TXT.</p></details><details class="vf-faq-item"><summary>Is this tool free and unlimited?</summary><p>Yes, it runs directly against public DNS-over-HTTPS resolvers from your browser.</p></details></div>
+        <h3 style="margin:26px 0 6px;font-size:17px;font-weight:800">Related Tools</h3>
+        <div class="vf-related-strip"><a class="chip" href="../whois-lookup/">Whois / RDAP Lookup</a><a class="chip" href="../my-ip-lookup/">My IP Lookup</a><a class="chip" href="../developer-generators/">UUID &amp; Timestamp</a></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Vincofer Tools</strong><p style="margin:4px 0 0;font-size:13.5px;color:var(--text-light)">Complete browser-based digital tools ecosystem.</p></div>
+      <div class="footer-links"><a href="../info/about/">About</a><a href="../info/privacy-policy/">Privacy Policy</a><a href="../info/terms/">Terms</a><a href="../info/contact/">Contact</a></div>
+    </div>
+  </footer>
+  <script src="../assets/v17.js" defer></script>
+</body>
+</html>
