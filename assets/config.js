@@ -11,6 +11,7 @@ window.VINCOFER_CONFIG = {
     en: "https://vincofer.com",
     pt: "https://vincofer.com.br"
   },
+  gaMeasurementId: "G-ZYLP1S9KG7",
   adsenseEnabled: false,
   adsenseClientId: "ca-pub-2862430799907163",
   adSlots: {
