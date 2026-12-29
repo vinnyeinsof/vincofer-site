@@ -93,6 +93,8 @@
     var pt = root.getAttribute("data-locale") === "pt";
     var machine = loadSavedMachine();
     var companyLogo = loadSavedLogo();
+    var artPdfBytes = null;
+    var artPdfName = "";
     var colors = [];
     var lastCalc = {};
 
@@ -296,6 +298,15 @@
 
         '<div style="margin-top:14px"><label class="field-label">' + (pt ? "Observações" : "Notes") + '</label><input id="fx-notes" class="field-input" placeholder="' + (pt ? "Observações" : "Notes") + '"></div>' +
 
+        '<div style="margin-top:14px">' +
+        '  <label class="field-label">' + (pt ? "Anexar PDF da arte (opcional — entra intacto como 2ª página, sem compressão)" : "Attach artwork PDF (optional — appended unmodified as page 2)") + '</label>' +
+        '  <div class="qr-logo-row" style="margin-top:0">' +
+        '    <input id="fx-artpdf-in" type="file" accept="application/pdf,.pdf" style="display:none">' +
+        '    <button id="fx-artpdf-btn" type="button" class="btn btn-sm btn-outline">' + (artPdfName ? esc(artPdfName) : (pt ? "Selecionar PDF da arte" : "Select artwork PDF")) + '</button>' +
+        '    <button id="fx-artpdf-clr" type="button" class="btn-ghost-danger" style="display:' + (artPdfBytes ? "inline-block" : "none") + '">' + (pt ? "Remover" : "Remove") + '</button>' +
+        '  </div>' +
+        '</div>' +
+
         '<div class="action-footer">' +
         '  <button id="fx-pdf-btn" type="button" class="btn btn-lg btn-indigo">' + (pt ? "Baixar Ficha em PDF" : "Download PDF Sheet") + '</button>' +
         '</div>';
@@ -322,9 +333,9 @@
         var thick = Number(machine.thickness) || 1.14;
         var base = Number(machine.base) || 0.127;
 
-        var desenv = z > 0 ? z * pitch : 0;
-        var k = 2 * Math.PI * Math.max(0, thick - base);
-        var fech = desenv > 0 ? Math.max(0, desenv - k) : 0;
+        var desenv = z > 0 ? Math.round(z * pitch * 100) / 100 : 0;
+        var k = Math.round(2 * Math.PI * Math.max(0, thick - base) * 100) / 100;
+        var fech = desenv > 0 ? Math.max(0, Math.round((desenv - k) * 100) / 100) : 0;
         var distPct = desenv > 0 ? (fech / desenv) * 100 : 0;
 
         var maxReps = (artH > 0 && desenv > 0) ? Math.floor(desenv / artH) : 0;
@@ -403,6 +414,29 @@
         fLogoClr.style.display = "none";
       };
 
+      var apIn = document.getElementById("fx-artpdf-in");
+      var apBtn = document.getElementById("fx-artpdf-btn");
+      var apClr = document.getElementById("fx-artpdf-clr");
+      apBtn.onclick = function () { apIn.click(); };
+      apIn.onchange = async function () {
+        if (!apIn.files || !apIn.files[0]) return;
+        try {
+          var f = apIn.files[0];
+          artPdfBytes = new Uint8Array(await f.arrayBuffer());
+          artPdfName = f.name;
+          apBtn.textContent = artPdfName;
+          apClr.style.display = "inline-block";
+        } catch (e) {
+          artPdfBytes = null; artPdfName = "";
+        }
+      };
+      apClr.onclick = function () {
+        artPdfBytes = null; artPdfName = "";
+        apIn.value = "";
+        apBtn.textContent = pt ? "Selecionar PDF da arte" : "Select artwork PDF";
+        apClr.style.display = "none";
+      };
+
       document.getElementById("fx-add-color").onclick = function () {
         var inp = document.getElementById("fx-color-in");
         var v = inp.value.trim();
@@ -453,13 +487,35 @@
             }
           }
 
-          // Clean white header with optional company logo
+          // Clean white header with ONLY the logo (user logo or fallback Vincofer logo)
           page.drawRectangle({ x: 36, y: 742, width: W - 72, height: 66, color: window.PDFLib.rgb(0.97, 0.98, 0.99), borderColor: window.PDFLib.rgb(0.85, 0.88, 0.92), borderWidth: 1 });
 
-          var textStartX = 52;
-          if (companyLogo) {
+          var logoToDraw = companyLogo;
+          if (!logoToDraw) {
             try {
-              var logoDataUrl = companyLogo;
+              var svgRes = await fetch("../assets/logo.svg");
+              var svgText = await svgRes.text();
+              var svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+              var svgUrl = URL.createObjectURL(svgBlob);
+              logoToDraw = await new Promise(function (resolve, reject) {
+                var im = new Image();
+                im.onload = function () {
+                  var c = document.createElement("canvas");
+                  c.width = im.naturalWidth * 2 || 600;
+                  c.height = im.naturalHeight * 2 || 400;
+                  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+                  URL.revokeObjectURL(svgUrl);
+                  resolve(c.toDataURL("image/png"));
+                };
+                im.onerror = function (err) { URL.revokeObjectURL(svgUrl); reject(err); };
+                im.src = svgUrl;
+              });
+            } catch (e) {}
+          }
+
+          if (logoToDraw) {
+            try {
+              var logoDataUrl = logoToDraw;
               if (logoDataUrl.indexOf("data:image/png") !== 0 && logoDataUrl.indexOf("data:image/jpeg") !== 0) {
                 logoDataUrl = await new Promise(function (resolve, reject) {
                   var im = new Image();
@@ -476,17 +532,12 @@
               var embLogo = logoDataUrl.indexOf("data:image/png") === 0
                 ? await doc.embedPng(logoDataUrl)
                 : await doc.embedJpg(logoDataUrl);
-              var maxH = 44, maxW = 120;
+              var maxH = 44, maxW = 180;
               var sc = Math.min(maxW / embLogo.width, maxH / embLogo.height);
               var lw = embLogo.width * sc, lh = embLogo.height * sc;
-              page.drawImage(embLogo, { x: 48, y: 742 + (66 - lh) / 2, width: lw, height: lh });
-              textStartX = 48 + lw + 18;
+              page.drawImage(embLogo, { x: (W - lw) / 2, y: 742 + (66 - lh) / 2, width: lw, height: lh });
             } catch (e) {}
           }
-
-          page.drawText(pt ? "FICHA TECNICA - CALCULO DE Z" : "FLEXOGRAPHY Z SPEC SHEET", { x: textStartX, y: 778, size: 14, font: bold, color: window.PDFLib.rgb(0.06, 0.09, 0.16) });
-          var now = new Date();
-          page.drawText((pt ? "Data: " : "Date: ") + now.toLocaleDateString(pt ? "pt-BR" : "en-US"), { x: textStartX, y: 760, size: 9.5, font: font, color: window.PDFLib.rgb(0.39, 0.45, 0.54) });
 
           var y = 708;
           field(pt ? "TRABALHO" : "JOB TITLE", document.getElementById("fx-title").value || "-", 36, y, true);
@@ -527,7 +578,19 @@
 
           page.drawText("vincofer.com", { x: 36, y: 38, size: 8.5, font: font, color: window.PDFLib.rgb(0.45, 0.5, 0.58) });
 
-          var bytes = await doc.save();
+          // Append attached artwork PDF pages directly with ZERO compression or rasterization
+          if (artPdfBytes) {
+            try {
+              var artDoc = await window.PDFLib.PDFDocument.load(artPdfBytes, { ignoreEncryption: false });
+              var pageIndices = artDoc.getPageIndices();
+              var copiedPages = await doc.copyPages(artDoc, pageIndices);
+              copiedPages.forEach(function (cp) { doc.addPage(cp); });
+            } catch (artErr) {
+              alert(pt ? "Não foi possível anexar o PDF da arte (verifique se não está protegido por senha)." : "Could not attach artwork PDF (check if password-protected).");
+            }
+          }
+
+          var bytes = await doc.save({ useObjectStreams: false });
           var blob = new Blob([bytes], { type: "application/pdf" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");

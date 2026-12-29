@@ -262,11 +262,11 @@
     el.addEventListener("drop", function (e) {
       e.preventDefault();
       el.classList.remove("dragover");
-      if (e.dataTransfer && e.dataTransfer.files.length) onFiles(e.dataTransfer.files);
+      if (e.dataTransfer && e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files));
     });
     input.addEventListener("change", function () {
       if (input.files && input.files.length) {
-        onFiles(input.files);
+        onFiles(Array.from(input.files));
         input.value = "";
       }
     });
@@ -363,7 +363,7 @@
       var fileIn = document.getElementById("file-in");
       document.getElementById("add-btn").addEventListener("click", function () { fileIn.click(); });
       fileIn.addEventListener("change", function () {
-        if (fileIn.files.length) loadFiles(fileIn.files);
+        if (fileIn.files.length) { var pickedPdfs = Array.from(fileIn.files); fileIn.value = ""; loadFiles(pickedPdfs); }
       });
       document.getElementById("rot-all-btn").addEventListener("click", function () {
         pages.forEach(function (p) { p.rotation = (p.rotation + 90) % 360; });
@@ -914,7 +914,7 @@
 
       var fileIn = document.getElementById("file-in");
       document.getElementById("add-btn").addEventListener("click", function () { fileIn.click(); });
-      fileIn.addEventListener("change", function () { if (fileIn.files.length) loadImages(fileIn.files); });
+      fileIn.addEventListener("change", function () { if (fileIn.files.length) { var pickedImgs = Array.from(fileIn.files); fileIn.value = ""; loadImages(pickedImgs); } });
       document.getElementById("clr-btn").addEventListener("click", function () { items = []; errorMsg = ""; render(); });
       document.getElementById("sz-sel").addEventListener("change", function (e) { pageSize = e.target.value; });
       document.getElementById("ly-sel").addEventListener("change", function (e) { layout = e.target.value; });
