@@ -631,7 +631,6 @@
       '  <button id="wc-lo" type="button" class="btn btn-sm btn-outline">' + (pt ? "minúsculas" : "lowercase") + "</button>" +
       '  <button id="wc-title" type="button" class="btn btn-sm btn-outline">' + (pt ? "Primeiras Maiúsculas" : "Title Case") + "</button>" +
       '  <button id="wc-sent" type="button" class="btn btn-sm btn-outline">' + (pt ? "Frase normal" : "Sentence case") + "</button>" +
-      '  <button id="wc-alt" type="button" class="btn btn-sm btn-outline">' + (pt ? "AlTeRnAdO" : "aLtErNaTiNg") + "</button>" +
       '  <button id="wc-copy" type="button" class="btn btn-sm btn-' + color + '">' + (pt ? "Copiar Texto" : "Copy Text") + "</button>" +
       '  <button id="wc-clr" type="button" class="btn-ghost-danger">' + (pt ? "Limpar" : "Clear") + "</button>" +
       "</div>";
@@ -655,15 +654,6 @@
     document.getElementById("wc-sent").onclick = function () {
       ta.value = ta.value.toLowerCase().replace(/(^\s*|[.!?]\s+)(\S)/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });
       updateStats();
-    };
-    document.getElementById("wc-alt").onclick = function () {
-      var out = "", flip = false;
-      for (var i = 0; i < ta.value.length; i++) {
-        var ch = ta.value[i];
-        if (/[a-zA-ZÀ-ÿ]/.test(ch)) { out += flip ? ch.toUpperCase() : ch.toLowerCase(); flip = !flip; }
-        else out += ch;
-      }
-      ta.value = out; updateStats();
     };
     document.getElementById("wc-clr").onclick = function () { ta.value = ""; updateStats(); };
     document.getElementById("wc-copy").onclick = function () {
