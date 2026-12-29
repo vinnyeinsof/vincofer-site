@@ -1310,7 +1310,7 @@
     var TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "CAA"];
     root.innerHTML =
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '  <input id="dn-dom" class="field-input" style="flex:1;min-width:220px" value="vincofer.com" placeholder="exemplo.com.br">' +
+      '  <input id="dn-dom" class="field-input" style="flex:1;min-width:220px" value="example.com" placeholder="' + (pt ? "exemplo.com.br" : "example.com") + '">' +
       '  <select id="dn-type" class="field-input" style="max-width:150px"><option value="ALL">' + (pt ? "Todos (ALL)" : "All Records") + "</option>" +
       TYPES.map(function (t) { return '<option value="' + t + '">' + t + "</option>"; }).join("") + "</select>" +
       '  <button type="button" id="dn-go" class="btn btn-' + color + '">' + (pt ? "Consultar DNS" : "Lookup DNS") + "</button>" +
@@ -1380,7 +1380,7 @@
     var pt = locale === "pt";
     root.innerHTML =
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '  <input id="wh-dom" class="field-input" style="flex:1;min-width:220px" value="' + (pt ? "vincofer.com.br" : "vincofer.com") + '" placeholder="dominio.com.br">' +
+      '  <input id="wh-dom" class="field-input" style="flex:1;min-width:220px" value="" placeholder="' + (pt ? "ex.: exemplo.com.br ou example.com" : "e.g. example.com") + '">' +
       '  <button type="button" id="wh-go" class="btn btn-' + color + '">' + (pt ? "Consultar Whois / RDAP" : "Lookup Whois / RDAP") + "</button>" +
       "</div>" +
       '<p class="vf-hint">' + (pt ? "Usa o protocolo oficial RDAP (substituto moderno do Whois em HTTPS) direto no Registro.br (.br) e rdap.org (.com, .net, .org, .io, etc.)." : "Queries official HTTPS RDAP endpoints (Registro.br for .br, Verisign for .com/.net, and rdap.org for global TLDs).") + "</p>" +
@@ -1423,10 +1423,23 @@
       return "";
     }
 
+    function isBlockedDomain(d) {
+      var clean = String(d || "").toLowerCase().replace(/\.+$/, "").split(":")[0];
+      var blocked = ["vincofer.com", "vincofer.com.br"];
+      for (var i = 0; i < blocked.length; i++) {
+        if (clean === blocked[i] || clean.endsWith("." + blocked[i])) return true;
+      }
+      return false;
+    }
+
     async function run() {
-      var dom = document.getElementById("wh-dom").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+      var dom = document.getElementById("wh-dom").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].replace(/\.+$/, "").split(":")[0];
       if (!dom || dom.indexOf(".") === -1) return;
       var out = document.getElementById("wh-out");
+      if (isBlockedDomain(dom)) {
+        out.innerHTML = '<div class="vf-result-box">' + (pt ? "A consulta Whois/RDAP para este domínio está desativada nesta ferramenta." : "Whois/RDAP lookup is disabled for this domain in this tool.") + "</div>";
+        return;
+      }
       out.innerHTML = '<div class="progress-box"><strong>' + (pt ? "Consultando RDAP / Whois..." : "Querying RDAP / Whois...") + "</strong></div>";
       track("process_started", { tool: "whois-lookup" });
       try {
