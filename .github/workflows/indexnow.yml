@@ -1,0 +1,35 @@
+name: Submit URLs to IndexNow
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Notify IndexNow (Bing, DuckDuckGo, Yandex)
+        run: |
+          python3 - <<'EOF'
+          import re, json, urllib.request
+          with open("sitemap.xml", "r", encoding="utf-8") as f:
+              urls = re.findall(r"<loc>(.*?)</loc>", f.read())
+          payload = {
+              "host": "vincofer.com",
+              "key": "c8f92e4a71b3d0e6f5a29c8b4e1d7f03",
+              "keyLocation": "https://vincofer.com/c8f92e4a71b3d0e6f5a29c8b4e1d7f03.txt",
+              "urlList": urls[:1000]
+          }
+          req = urllib.request.Request(
+              "https://api.indexnow.org/indexnow",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  print("IndexNow status:", r.status, "URLs submitted:", len(urls))
+          except Exception as e:
+              print("IndexNow warning:", e)
+          EOF

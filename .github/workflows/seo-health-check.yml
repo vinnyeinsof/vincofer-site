@@ -1,0 +1,94 @@
+name: Weekly SEO Health Check
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full SEO, Hreflang, Duplicate Metadata, JSON-LD & Asset Audit
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys, json
+
+          required = [
+              "ads.txt", "BingSiteAuth.xml", "sitemap.xml", "robots.txt", "CNAME", ".nojekyll", "llms.txt",
+              "assets/config.js", "assets/style.css", "assets/app.js", "assets/extras.js",
+              "assets/flexo.js", "assets/suite.js", "assets/v17.js", "assets/v19.js"
+          ]
+          for req in required:
+              assert os.path.exists(req), f"Missing required file: {req}"
+
+          with open("sitemap.xml", "r", encoding="utf-8") as f:
+              urls = re.findall(r"<loc>(.*?)</loc>", f.read())
+
+          assert len(urls) == len(set(urls)), "Duplicate URLs found in sitemap.xml"
+          print(f"Auditing {len(urls)} sitemap URLs...")
+
+          errors = []
+          titles = {}
+          descs = {}
+          hreflang_map = {}
+
+          for u in urls:
+              path = u.replace("https://vincofer.com/", "").strip("/")
+              fpath = os.path.join(path, "index.html") if path else "index.html"
+              if not os.path.exists(fpath):
+                  errors.append(f"MISSING FILE: {fpath} for {u}")
+                  continue
+              html = open(fpath, "r", encoding="utf-8").read()
+
+              m_t = re.search(r"<title>(.*?)</title>", html, flags=re.DOTALL)
+              if not m_t:
+                  errors.append(f"NO TITLE: {fpath}")
+              else:
+                  t_val = m_t.group(1).strip()
+                  if t_val in titles:
+                      errors.append(f"DUPLICATE TITLE '{t_val}' in {fpath} and {titles[t_val]}")
+                  titles[t_val] = fpath
+
+              m_d = re.search(r'<meta name="description" content="([^"]*)"', html)
+              if not m_d or len(m_d.group(1).strip()) < 25:
+                  errors.append(f"MISSING/SHORT DESCRIPTION: {fpath}")
+              else:
+                  d_val = m_d.group(1).strip()
+                  if d_val in descs:
+                      errors.append(f"DUPLICATE DESCRIPTION in {fpath} and {descs[d_val]}")
+                  descs[d_val] = fpath
+
+              if 'rel="canonical"' not in html:
+                  errors.append(f"NO CANONICAL: {fpath}")
+
+              if 'lang="pt-BR"' in html and ">Advertisement<" in html:
+                  errors.append(f"ENGLISH 'Advertisement' LABEL ON PT-BR PAGE: {fpath}")
+
+              for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.DOTALL):
+                  try:
+                      json.loads(ld)
+                  except Exception as e:
+                      errors.append(f"BAD JSON-LD in {fpath}: {e}")
+
+              hl = dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"', html))
+              if not hl:
+                  errors.append(f"NO HREFLANG: {fpath}")
+              hreflang_map[u] = hl
+
+          for u, hl in hreflang_map.items():
+              for lang, target in hl.items():
+                  if lang == "x-default":
+                      continue
+                  if target not in hreflang_map:
+                      errors.append(f"HREFLANG TARGET NOT IN SITEMAP: {u} -> {lang}={target}")
+                  elif u not in hreflang_map[target].values():
+                      errors.append(f"NON-RECIPROCAL HREFLANG: {u} -> {target}")
+
+          if errors:
+              print("\n".join(errors[:40]))
+              sys.exit(1)
+          print(f"ALL OK! {len(urls)} URLs verified (unique titles/descriptions, reciprocal hreflang, JSON-LD, PT labels, llms.txt).")
+          EOF

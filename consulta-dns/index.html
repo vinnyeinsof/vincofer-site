@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta DNS Online Grátis (A, MX, TXT, CNAME, NS) | Vincofer</title>
+  <meta name="description" content="Consulte todos os registros DNS de qualquer domínio (A, AAAA, CNAME, MX, TXT, NS, SOA e CAA) em tempo real via Cloudflare DoH e Google DNS.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="shortcut icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://vincofer.com/consulta-dns/">
+  <link rel="alternate" hreflang="en" href="https://vincofer.com/dns-lookup/">
+  <link rel="alternate" hreflang="pt-BR" href="https://vincofer.com/consulta-dns/">
+  <link rel="alternate" hreflang="x-default" href="https://vincofer.com/dns-lookup/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Consulta DNS Online Grátis (A, MX, TXT, CNAME, NS) | Vincofer">
+  <meta property="og:description" content="Consulte todos os registros DNS de qualquer domínio (A, AAAA, CNAME, MX, TXT, NS, SOA e CAA) em tempo real via Cloudflare DoH e Google DNS.">
+  <meta property="og:url" content="https://vincofer.com/consulta-dns/">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Consulta DNS Online Grátis (A, MX, TXT, CNAME, NS) | Vincofer">
+  <meta name="twitter:description" content="Consulte todos os registros DNS de qualquer domínio (A, AAAA, CNAME, MX, TXT, NS, SOA e CAA) em tempo real via Cloudflare DoH e Google DNS.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/config.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Consulta DNS Online (A, AAAA, MX, TXT, CNAME, NS) - Vincofer", "url": "https://vincofer.com/consulta-dns/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web Browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "description": "Consulte todos os registros DNS de qualquer domínio (A, AAAA, CNAME, MX, TXT, NS, SOA e CAA) em tempo real via Cloudflare DoH e Google DNS."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Acabei de alterar o DNS no Registro.br e ainda aparece o antigo — por quê?", "acceptedAnswer": {"@type": "Answer", "text": "Os servidores DNS guardam cache pelo tempo do TTL anterior. Aguarde alguns minutos (ou horas conforme o TTL) e consulte novamente."}}, {"@type": "Question", "name": "Consigo consultar registros DMARC ou SPF?", "acceptedAnswer": {"@type": "Answer", "text": "Sim! Para SPF consulte o domínio raiz em TXT; para DMARC consulte _dmarc.seudominio.com.br."}}, {"@type": "Question", "name": "A ferramenta armazena os domínios consultados?", "acceptedAnswer": {"@type": "Answer", "text": "Não, a consulta vai direto do seu navegador para a Cloudflare/Google."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://vincofer.com/pt/"}, {"@type": "ListItem", "position": 2, "name": "Internet e DNS", "item": "https://vincofer.com/pt/#cat-net"}, {"@type": "ListItem", "position": 3, "name": "Consulta DNS (DNS Lookup)", "item": "https://vincofer.com/consulta-dns/"}]}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2862430799907163"
+     crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYLP1S9KG7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZYLP1S9KG7');
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../pt/">
+        <img src="../assets/logo.svg" alt="Vincofer" class="brand-logo" height="36">
+      </a>
+      <nav class="main-nav"><a href="../juntar-pdf/">Juntar PDF</a><a href="../gerador-de-codigo-de-barras/">Cód. Barras</a><a href="../recortar-imagem/">Recortar</a><a href="../pt/#tools">Todas</a></nav>
+      <a class="lang-switch" onclick="try{localStorage.setItem('vf_lang_chosen','1');sessionStorage.setItem('vf_lang_chosen','1')}catch(e){}" href="../dns-lookup/">🌐 English (Global)</a>
+    </div>
+  </header>
+  <main>
+    <div class="container-narrow">
+      <nav class="vf-breadcrumb" aria-label="Breadcrumb">
+        <a href="../pt/">Início</a><span>/</span>
+        <a href="../pt/#cat-net">Internet e DNS</a><span>/</span>
+        <span>Consulta DNS (DNS Lookup)</span>
+      </nav>
+      <div class="tool-page-header">
+        <span class="tool-ribbon badge-blue">Cloudflare & Google DoH — Consulta DNS ao Vivo</span>
+        <h1>Consulta DNS (DNS Lookup)</h1>
+        <p>Verifique registros A, AAAA, CNAME, MX (e-mail), TXT (SPF/Search Console), NS, SOA e CAA em tempo real.</p>
+      </div>
+      <div class="workspace-card">
+        <div id="v17-workspace" data-engine="dns-tool" data-locale="pt" data-color="blue">
+          <div class="progress-box">Carregando ferramenta...</div>
+        </div>
+      </div>
+      <div class="ad-slot-wrapper" data-slot="0000000002">
+        <span class="ad-slot-label">Publicidade</span>
+        <div class="ad-slot-box"></div>
+      </div>
+      <section class="seo-card">
+        <h2>Confirme propagação de domínio, registros de e-mail e verificação TXT</h2>
+        <p style="color:var(--text-muted);line-height:1.68">Configurou GitHub Pages, Cloudflare, e-mail profissional (MX/SPF/DMARC) ou a tag TXT do Google Search Console? Consulte todos os registros DNS de uma só vez diretamente nos servidores oficiais da Cloudflare (1.1.1.1) e do Google (8.8.8.8).</p>
+        <div class="steps-grid" style="margin-top:20px"><div class="step-item"><span class="step-num">1</span><div><h3>Digite o domínio</h3><p>Informe o domínio raiz ou subdomínio (ex.: exemplo.com.br ou www.seusite.com.br).</p></div></div><div class="step-item"><span class="step-num">2</span><div><h3>Escolha Todos ou um tipo</h3><p>Consulte A, AAAA, CNAME, MX, TXT, NS, SOA e CAA simultaneamente ou filtre um específico.</p></div></div><div class="step-item"><span class="step-num">3</span><div><h3>Analise TTL e destino</h3><p>Confira IPs, servidores de e-mail, tokens TXT e tempo de cache (TTL) em segundos.</p></div></div></div>
+        <div class="seo-grid"><div class="seo-box"><h3>Cloudflare 1.1.1.1 + Google 8.8.8.8</h3><p>Consulta rápida via DNS-over-HTTPS oficial com fallback automático.</p></div><div class="seo-box"><h3>8 tipos de registro em paralelo</h3><p>Tudo carregado em uma tabela limpa e fácil de copiar.</p></div><div class="seo-box"><h3>Perfeito para deploys e e-mail</h3><p>Valide registros A, CNAME, MX e TXT em segundos.</p></div></div>
+        
+        <h3 style="margin:24px 0 8px;font-size:17px;font-weight:800">Exemplos Práticos e Limitações Conhecidas</h3>
+        <p style="color:var(--text-muted);line-height:1.68">Verifique registros A e CNAME do GitHub Pages/Cloudflare, token TXT do Google Search Console, servidores MX de e-mail (Google Workspace, iCloud, Zoho) e políticas SPF/DMARC. <strong>Limitações conhecidas:</strong> os dados refletem o cache dos resolvers Cloudflare 1.1.1.1 / Google 8.8.8.8; alterações recentes levam o tempo do TTL anterior para propagar.</p>
+        <p style="margin-top:10px"><a class="chip" href="../guias/como-consultar-registros-dns/" style="background:#eef2ff;border-color:#c7d2fe;color:#312e81">📖 Leia o Guia: Como Consultar e Entender Registros DNS →</a></p>
+        <h3 style="margin:26px 0 6px;font-size:18px;font-weight:800">Perguntas Frequentes (FAQ)</h3>
+        <div class="vf-faq-list"><details class="vf-faq-item"><summary>Acabei de alterar o DNS no Registro.br e ainda aparece o antigo — por quê?</summary><p>Os servidores DNS guardam cache pelo tempo do TTL anterior. Aguarde alguns minutos (ou horas conforme o TTL) e consulte novamente.</p></details><details class="vf-faq-item"><summary>Consigo consultar registros DMARC ou SPF?</summary><p>Sim! Para SPF consulte o domínio raiz em TXT; para DMARC consulte _dmarc.seudominio.com.br.</p></details><details class="vf-faq-item"><summary>A ferramenta armazena os domínios consultados?</summary><p>Não, a consulta vai direto do seu navegador para a Cloudflare/Google.</p></details></div>
+        <h3 style="margin:26px 0 6px;font-size:17px;font-weight:800">Ferramentas Relacionadas</h3>
+        <div class="vf-related-strip"><a class="chip" href="../consulta-whois/">Consulta Whois / RDAP</a><a class="chip" href="../meu-ip/">Meu IP &amp; Localizar IP</a><a class="chip" href="../gerador-uuid-lorem-ipsum/">UUID &amp; Timestamp</a></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Vincofer Tools</strong><p style="margin:4px 0 0;font-size:13.5px;color:var(--text-light)">Ecossistema completo de ferramentas digitais 100% no navegador.</p></div>
+      <div class="footer-links"><a href="../info/sobre/">Sobre</a><a href="../info/privacidade/">Privacidade</a><a href="../info/termos/">Termos</a><a href="../info/contato/">Contato</a></div>
+    </div>
+  </footer>
+  <script src="../assets/v17.js" defer></script>
+</body>
+</html>
