@@ -898,7 +898,7 @@
         '      <select id="sz-sel" class="field-select">' +
         '        <option value="a4"' + (pageSize === "a4" ? " selected" : "") + ">A4 (210 × 297 mm)</option>" +
         '        <option value="letter"' + (pageSize === "letter" ? " selected" : "") + ">US Letter (8.5 × 11 in)</option>" +
-        '        <option value="fit"' + (pageSize === "fit" ? " selected" : "") + ">' + escapeHtml(t.fitImageOpt) + '</option>' +
+        '        <option value="fit"' + (pageSize === "fit" ? " selected" : "") + '>' + escapeHtml(t.fitImageOpt) + '</option>' +
         "      </select></div>" +
         '    <div><label class="field-label">' + escapeHtml(t.imgLayout) + '</label>' +
         '      <select id="ly-sel" class="field-select">' +
@@ -1202,10 +1202,10 @@
           '  <div class="option-grid">' +
           '    <div><label class="field-label">' + escapeHtml(t.wmTextLabel) + '</label><input id="wm-txt" class="field-input" value="' + escapeHtml(wmText) + '"></div>' +
           '    <div><label class="field-label">' + escapeHtml(t.wmColorLabel) + '</label><select id="wm-col" class="field-select">' +
-          '      <option value="gray"' + (wmColor === "gray" ? " selected" : "") + ">' + escapeHtml(t.colGray) + '</option>' +
-          '      <option value="red"' + (wmColor === "red" ? " selected" : "") + ">' + escapeHtml(t.colRed) + '</option>' +
-          '      <option value="blue"' + (wmColor === "blue" ? " selected" : "") + ">' + escapeHtml(t.colBlue) + '</option>' +
-          '      <option value="black"' + (wmColor === "black" ? " selected" : "") + ">' + escapeHtml(t.colBlack) + '</option>' +
+          '      <option value="gray"' + (wmColor === "gray" ? " selected" : "") + '>' + escapeHtml(t.colGray) + '</option>' +
+          '      <option value="red"' + (wmColor === "red" ? " selected" : "") + '>' + escapeHtml(t.colRed) + '</option>' +
+          '      <option value="blue"' + (wmColor === "blue" ? " selected" : "") + '>' + escapeHtml(t.colBlue) + '</option>' +
+          '      <option value="black"' + (wmColor === "black" ? " selected" : "") + '>' + escapeHtml(t.colBlack) + '</option>' +
           "    </select></div>" +
           '    <div><label class="field-label">' + escapeHtml(t.wmOpacityLabel) + ' (<span id="op-val">' + Math.round(wmOpacity * 100) + '%</span>)</label><input id="wm-op" type="range" min="0.1" max="0.8" step="0.05" value="' + wmOpacity + '" style="width:100%"></div>' +
           '    <div><label class="field-label">' + escapeHtml(t.wmSizeLabel) + ' (<span id="sz-val">' + wmSize + '</span>)</label><input id="wm-sz" type="range" min="20" max="90" step="2" value="' + wmSize + '" style="width:100%"></div>' +
