@@ -148,6 +148,7 @@
       downloadOne: "Download",
       sigDrawTab: "Draw Signature",
       sigTypeTab: "Type Signature",
+      sigUploadTab: "Upload Image",
       sigClear: "Clear",
       sigPlaceholder: "Type your full name...",
       sigPageLabel: "Page to sign",
@@ -226,6 +227,7 @@
       downloadOne: "Baixar",
       sigDrawTab: "Desenhar Assinatura",
       sigTypeTab: "Digitar Assinatura",
+      sigUploadTab: "Enviar Imagem",
       sigClear: "Limpar",
       sigPlaceholder: "Digite seu nome completo...",
       sigPageLabel: "Página para assinar",
@@ -1242,12 +1244,15 @@
         '  <div class="toolbar-group" style="margin-bottom:14px">' +
         '    <button id="tab-draw" type="button" class="btn btn-sm ' + (sigTab === "draw" ? "btn-violet" : "btn-outline") + '">' + escapeHtml(t.sigDrawTab) + "</button>" +
         '    <button id="tab-type" type="button" class="btn btn-sm ' + (sigTab === "type" ? "btn-violet" : "btn-outline") + '">' + escapeHtml(t.sigTypeTab) + "</button>" +
+        '    <button id="tab-up" type="button" class="btn btn-sm ' + (sigTab === "upload" ? "btn-violet" : "btn-outline") + '">' + escapeHtml(t.sigUploadTab) + "</button>" +
         '    <select id="sig-ink" class="field-select" style="width:auto;padding:7px 12px"><option value="#0f172a"' + (sigInk === "#0f172a" ? " selected" : "") + '>' + escapeHtml(t.inkBlack) + '</option><option value="#1d4ed8"' + (sigInk === "#1d4ed8" ? " selected" : "") + '>' + escapeHtml(t.inkBlue) + '</option></select>' +
         (sigTab === "draw" ? '<button id="sig-clr" type="button" class="btn btn-sm btn-outline">' + escapeHtml(t.sigClear) + "</button>" : "") +
         "  </div>" +
         (sigTab === "draw"
           ? '<div class="sig-pad-wrap"><canvas id="sig-pad" width="520" height="150" style="width:100%;height:150px;display:block"></canvas></div>'
-          : '<input id="sig-type-in" class="field-input" placeholder="' + escapeHtml(t.sigPlaceholder) + '" value="' + escapeHtml(sigTyped) + '" style="font-size:22px;font-style:italic">') +
+          : (sigTab === "upload"
+            ? '<div style="text-align:center;padding:18px;border:2px dashed var(--border-strong);border-radius:14px;background:#fff"><input id="sig-file-in" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"><button id="sig-file-btn" type="button" class="btn btn-sm btn-violet">' + escapeHtml(t.sigUploadTab) + ' (PNG / JPG)</button></div>'
+            : '<input id="sig-type-in" class="field-input" placeholder="' + escapeHtml(t.sigPlaceholder) + '" value="' + escapeHtml(sigTyped) + '" style="font-size:22px;font-style:italic">')) +
         '  <div class="option-grid" style="margin-top:14px">' +
         '    <div><label class="field-label">' + escapeHtml(t.sigPageLabel) + '</label><select id="sig-pg" class="field-select">' + pageOpts + "</select></div>" +
         '    <div><label class="field-label">' + escapeHtml(t.sigSizeLabel) + '</label><input id="sig-sz" type="range" min="0.14" max="0.48" step="0.02" value="' + sigWidthPct + '" style="width:100%"></div>' +
@@ -1269,6 +1274,8 @@
         if (sigTyped) sigDataUrl = buildTypedSigDataUrl(sigTyped, sigInk);
         render();
       });
+      var tabUp = document.getElementById("tab-up");
+      if (tabUp) tabUp.addEventListener("click", function () { sigTab = "upload"; render(); });
       document.getElementById("sig-ink").addEventListener("change", function (e) {
         sigInk = e.target.value;
         if (sigTab === "type" && sigTyped) { sigDataUrl = buildTypedSigDataUrl(sigTyped, sigInk); updateMarker(); }
@@ -1326,6 +1333,28 @@
           sigDataUrl = "";
           updateMarker();
         });
+      } else if (sigTab === "upload") {
+        var sfIn = document.getElementById("sig-file-in");
+        var sfBtn = document.getElementById("sig-file-btn");
+        if (sfBtn && sfIn) {
+          sfBtn.onclick = function () { sfIn.click(); };
+          sfIn.onchange = function () {
+            if (!sfIn.files || !sfIn.files[0]) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              var im = new Image();
+              im.onload = function () {
+                var c = document.createElement("canvas");
+                c.width = im.naturalWidth; c.height = im.naturalHeight;
+                c.getContext("2d").drawImage(im, 0, 0);
+                sigDataUrl = c.toDataURL("image/png");
+                updateMarker();
+              };
+              im.src = rd.result;
+            };
+            rd.readAsDataURL(sfIn.files[0]);
+          };
+        }
       } else {
         var tIn = document.getElementById("sig-type-in");
         tIn.addEventListener("input", function () {

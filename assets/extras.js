@@ -48,11 +48,11 @@
     function render() {
       if (!files.length) {
         root.innerHTML =
-          '<input id="img-in" type="file" accept="image/*" multiple style="display:none">' +
+          '<input id="img-in" type="file" accept="image/*,.heic,.heif" multiple style="display:none">' +
           '<div id="img-dz" class="dropzone">' +
           '  <div class="drop-icon icon-' + color + '">🖼️</div>' +
           '  <button type="button" class="btn btn-lg btn-' + color + '">' + (pt ? "Selecionar Imagem(ns)" : "Select Image(s)") + "</button>" +
-          '  <p class="drop-hint">' + (pt ? "JPG, PNG, WebP — 100% local, sem envio" : "JPG, PNG, WebP — 100% local, zero upload") + "</p>" +
+          '  <p class="drop-hint">' + (pt ? "JPG, PNG, WebP ou HEIC (iPhone) — 100% local, sem envio" : "JPG, PNG, WebP or HEIC (iPhone) — 100% local, zero upload") + "</p>" +
           "</div>";
         var dz = document.getElementById("img-dz");
         var inp = document.getElementById("img-in");
@@ -104,7 +104,16 @@
         try {
           for (var i = 0; i < files.length; i++) {
             var f = files[i];
-            var url = URL.createObjectURL(f);
+            var srcBlob = f;
+            var lowerName = f.name.toLowerCase();
+            if (lowerName.endsWith(".heic") || lowerName.endsWith(".heif") || f.type === "image/heic" || f.type === "image/heif") {
+              if (!window.heic2any) {
+                await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+              }
+              var convHeic = await window.heic2any({ blob: f, toType: "image/jpeg", quality: 0.92 });
+              srcBlob = Array.isArray(convHeic) ? convHeic[0] : convHeic;
+            }
+            var url = URL.createObjectURL(srcBlob);
             var img;
             try {
               img = await new Promise(function (res, rej) {
@@ -277,6 +286,12 @@
       '  <div class="option-grid" style="margin-top:14px">' +
       '    <div><label class="field-label">' + (pt ? "Cor do QR Code" : "QR Color") + '</label><input id="qr-fg" type="color" value="#0f172a" class="field-input" style="height:44px;padding:4px"></div>' +
       '    <div><label class="field-label">' + (pt ? "Cor de fundo" : "Background") + '</label><input id="qr-bg" type="color" value="#ffffff" class="field-input" style="height:44px;padding:4px"></div>' +
+      '    <div><label class="field-label">' + (pt ? "Logo no centro (opcional)" : "Center logo (optional)") + '</label>' +
+      '      <div class="qr-logo-row">' +
+      '        <input id="qr-logo-in" type="file" accept="image/*" style="display:none">' +
+      '        <button id="qr-logo-btn" type="button" class="btn btn-sm btn-outline">' + (pt ? "Enviar logo" : "Upload logo") + '</button>' +
+      '        <button id="qr-logo-clr" type="button" class="btn-ghost-danger" style="display:none">' + (pt ? "Remover" : "Remove") + '</button>' +
+      '      </div></div>' +
       "  </div>" +
       "</div>" +
       '<div class="tool-result-box">' +
@@ -348,10 +363,50 @@
         colorLight: document.getElementById("qr-bg").value,
         correctLevel: window.QRCode.CorrectLevel.H
       });
+      if (window._vfQrLogoImg) {
+        setTimeout(function () {
+          var cv = stage.querySelector("canvas");
+          if (!cv) return;
+          var ctx = cv.getContext("2d");
+          var boxSize = Math.round(cv.width * 0.24);
+          var pad = 5;
+          var bx = (cv.width - boxSize) / 2;
+          var by = (cv.height - boxSize) / 2;
+          ctx.fillStyle = document.getElementById("qr-bg").value || "#ffffff";
+          ctx.fillRect(bx - pad, by - pad, boxSize + pad * 2, boxSize + pad * 2);
+          ctx.drawImage(window._vfQrLogoImg, bx, by, boxSize, boxSize);
+        }, 40);
+      }
     }
 
+    window._vfQrLogoImg = null;
+    var logoIn = document.getElementById("qr-logo-in");
+    var logoBtn = document.getElementById("qr-logo-btn");
+    var logoClr = document.getElementById("qr-logo-clr");
+    if (logoBtn && logoIn) {
+      logoBtn.onclick = function () { logoIn.click(); };
+      logoIn.onchange = function () {
+        if (!logoIn.files || !logoIn.files[0]) return;
+        var lUrl = URL.createObjectURL(logoIn.files[0]);
+        var im = new Image();
+        im.onload = function () {
+          window._vfQrLogoImg = im;
+          if (logoClr) logoClr.style.display = "inline-block";
+          drawQr();
+        };
+        im.src = lUrl;
+      };
+      if (logoClr) {
+        logoClr.onclick = function () {
+          window._vfQrLogoImg = null;
+          logoIn.value = "";
+          logoClr.style.display = "none";
+          drawQr();
+        };
+      }
+    }
     root.querySelectorAll("input,select").forEach(function (el) {
-      if (el.id !== "qr-pix-copia") el.addEventListener("input", drawQr);
+      if (el.id !== "qr-pix-copia" && el.id !== "qr-logo-in") el.addEventListener("input", drawQr);
     });
     document.getElementById("qr-dl-png").onclick = function () {
       var cv = document.querySelector("#qr-stage canvas");
@@ -433,8 +488,8 @@
       '  <div class="option-grid">' +
       '    <div><label class="field-label">' + (pt ? "Seletor de cor" : "Color Picker") + '</label><input id="col-pick" type="color" value="#4f46e5" class="field-input" style="height:46px;padding:4px"></div>' +
       '    <div><label class="field-label">HEX</label><input id="col-hex" class="field-input" value="#4F46E5"></div>' +
-      '    <div><label class="field-label">RGB</label><input id="col-rgb" class="field-input" readonly></div>' +
-      '    <div><label class="field-label">CMYK (' + (pt ? "Gráfica" : "Print") + ')</label><input id="col-cmyk" class="field-input" readonly></div>' +
+      '    <div><label class="field-label">RGB (' + (pt ? "ex: 79, 70, 229" : "e.g. 79, 70, 229") + ')</label><input id="col-rgb" class="field-input" placeholder="79, 70, 229"></div>' +
+      '    <div><label class="field-label">CMYK (' + (pt ? "ex: 66, 69, 0, 10" : "e.g. 66, 69, 0, 10") + ')</label><input id="col-cmyk" class="field-input" placeholder="66, 69, 0, 10"></div>' +
       "  </div>" +
       '  <p style="font-size:13px;font-weight:700;margin:18px 0 6px">' + (pt ? "Paleta harmônica (clique para copiar):" : "Harmonic palette (click to copy):") + "</p>" +
       '  <div id="pal-row" class="palette-row"></div>' +
@@ -474,6 +529,23 @@
       if (v[0] !== "#") v = "#" + v;
       updateColor(v);
     };
+    document.getElementById("col-rgb").addEventListener("change", function (e) {
+      var m = e.target.value.match(/(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/);
+      if (!m) return;
+      updateColor(rgbToHex(Number(m[1]), Number(m[2]), Number(m[3])));
+    });
+    document.getElementById("col-cmyk").addEventListener("change", function (e) {
+      var m = e.target.value.match(/(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/);
+      if (!m) return;
+      var c = Math.min(100, Number(m[1])) / 100;
+      var mg = Math.min(100, Number(m[2])) / 100;
+      var y = Math.min(100, Number(m[3])) / 100;
+      var k = Math.min(100, Number(m[4])) / 100;
+      var r = Math.round(255 * (1 - c) * (1 - k));
+      var g = Math.round(255 * (1 - mg) * (1 - k));
+      var b = Math.round(255 * (1 - y) * (1 - k));
+      updateColor(rgbToHex(r, g, b));
+    });
     updateColor("#4F46E5");
   }
 
@@ -557,6 +629,9 @@
       '<div class="toolbar-group" style="margin-top:12px">' +
       '  <button id="wc-up" type="button" class="btn btn-sm btn-outline">' + (pt ? "MAIÚSCULAS" : "UPPERCASE") + "</button>" +
       '  <button id="wc-lo" type="button" class="btn btn-sm btn-outline">' + (pt ? "minúsculas" : "lowercase") + "</button>" +
+      '  <button id="wc-title" type="button" class="btn btn-sm btn-outline">' + (pt ? "Primeiras Maiúsculas" : "Title Case") + "</button>" +
+      '  <button id="wc-sent" type="button" class="btn btn-sm btn-outline">' + (pt ? "Frase normal" : "Sentence case") + "</button>" +
+      '  <button id="wc-alt" type="button" class="btn btn-sm btn-outline">' + (pt ? "AlTeRnAdO" : "aLtErNaTiNg") + "</button>" +
       '  <button id="wc-copy" type="button" class="btn btn-sm btn-' + color + '">' + (pt ? "Copiar Texto" : "Copy Text") + "</button>" +
       '  <button id="wc-clr" type="button" class="btn-ghost-danger">' + (pt ? "Limpar" : "Clear") + "</button>" +
       "</div>";
@@ -573,6 +648,23 @@
     ta.oninput = updateStats;
     document.getElementById("wc-up").onclick = function () { ta.value = ta.value.toUpperCase(); updateStats(); };
     document.getElementById("wc-lo").onclick = function () { ta.value = ta.value.toLowerCase(); updateStats(); };
+    document.getElementById("wc-title").onclick = function () {
+      ta.value = ta.value.toLowerCase().replace(/(^|\s|[-/(\[])(\S)/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });
+      updateStats();
+    };
+    document.getElementById("wc-sent").onclick = function () {
+      ta.value = ta.value.toLowerCase().replace(/(^\s*|[.!?]\s+)(\S)/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });
+      updateStats();
+    };
+    document.getElementById("wc-alt").onclick = function () {
+      var out = "", flip = false;
+      for (var i = 0; i < ta.value.length; i++) {
+        var ch = ta.value[i];
+        if (/[a-zA-ZÀ-ÿ]/.test(ch)) { out += flip ? ch.toUpperCase() : ch.toLowerCase(); flip = !flip; }
+        else out += ch;
+      }
+      ta.value = out; updateStats();
+    };
     document.getElementById("wc-clr").onclick = function () { ta.value = ""; updateStats(); };
     document.getElementById("wc-copy").onclick = function () {
       copyText(ta.value, document.getElementById("wc-copy"), pt ? "Copiado! ✓" : "Copied! ✓");
