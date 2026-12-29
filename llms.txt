@@ -1,0 +1,39 @@
+# Vincofer Tools (vincofer.com)
+
+> Free, fast, browser-based online tools (English & Brazilian Portuguese) covering PDF utilities, image editing, 1D vector barcodes, QR codes, calculators, flexography prepress, developer generators, and network diagnostics. All file-processing tools run locally in the user's browser with zero file uploads.
+
+## Core PDF Tools
+- [Merge PDF](https://vincofer.com/merge-pdf/): Combine multiple PDF files locally in your browser.
+- [Fill & Edit PDF](https://vincofer.com/edit-pdf/): Type text, vector checkmarks, dates, and whiteout masks on PDF pages.
+- [Protect & Unlock PDF](https://vincofer.com/protect-pdf/): Encrypt PDFs with AES-256 passwords & permissions or unlock with password.
+- [OCR PDF & Image to Text](https://vincofer.com/ocr-pdf-image-to-text/): Local Tesseract.js OCR for scanned PDFs and photos, exporting .TXT or .DOCX.
+- [PDF to Word (.DOCX)](https://vincofer.com/pdf-to-word/): Extract headings and paragraphs from digital PDFs into editable Word files.
+- [Compress PDF Under 2MB](https://vincofer.com/compress-pdf-under-2mb/): Target-size local PDF compression under 2 MB.
+- [Compress PDF Under 1MB](https://vincofer.com/compress-pdf-under-1mb/): Target-size local PDF compression under 1 MB.
+- [Compress PDF for USCIS](https://vincofer.com/compress-pdf-for-uscis/): Fit immigration PDFs cleanly under USCIS/CEAC caps.
+- [Sign PDF](https://vincofer.com/sign-pdf/): Draw or type handwritten signatures locally.
+
+## Image, Barcode, QR & Prepress (Flexography)
+- [Barcode Generator (PNG & SVG)](https://vincofer.com/barcode-generator/): 15 linear barcode standards (Code 128, EAN-13, UPC, GS1-128, ITF-14) with vector SVG, high-res PNG, rotation & batch mode.
+- [QR Code & Barcode Scanner](https://vincofer.com/qr-barcode-scanner/): Scan QR codes and barcodes from camera or screenshots.
+- [Crop, Rotate & Flip Image](https://vincofer.com/crop-image/): Interactive visual cropper with Instagram and YouTube (1280x720) presets.
+- [HEIC to JPG Converter](https://vincofer.com/heic-to-jpg-converter/): Local iPhone HEIC photo converter.
+- [Flexo Z / Plate Calculator](https://vincofer.com/flexo-z-calculator/): Flexographic cylinder repeat, plate distortion, gap calculator & PDF spec sheet.
+- [Flexo Gear Pitch Chart](https://vincofer.com/flexo-gear-pitch-chart/): Reference table Z50-Z120 for 1/8" CP, 3.1752 mm, and 5 mm.
+
+## Everyday, Productivity, Dev & Network Tools
+- [Spinning Wheel Pro & Raffle](https://vincofer.com/random-picker-wheel/): Bulk CSV/TXT import, confetti, fullscreen, draw history & PNG winner card.
+- [Pomodoro Pro & Stopwatch](https://vincofer.com/pomodoro-timer/): Configurable cycles, circular SVG ring, built-in Brown/White noise & session history.
+- [Online Receipt PDF](https://vincofer.com/receipt-generator/): Printable A4 payment receipts with automatic amount-in-words.
+- [Brazil CPF & CNPJ Generator/Validator](https://vincofer.com/brazilian-cpf-cnpj-generator/): Mod-11 QA generator plus numeric & 2026 alphanumeric CNPJ validator.
+- [My IP & Geolocation](https://vincofer.com/my-ip-lookup/), [DNS Lookup](https://vincofer.com/dns-lookup/), [Whois / RDAP Lookup](https://vincofer.com/whois-lookup/).
+
+## Guides & Tutorials
+- [Best Free Online PDF Tools](https://vincofer.com/guides/best-free-online-pdf-tools/)
+- [How to Edit a PDF Without Adobe Acrobat](https://vincofer.com/guides/how-to-edit-pdf-without-adobe-acrobat/)
+- [How to Find Your IP Address](https://vincofer.com/guides/how-to-find-your-ip-address/)
+- [How to Check DNS Records](https://vincofer.com/guides/how-to-check-dns-records/)
+- [How to Find Instagram Unfollowers Without Giving Your Password](https://vincofer.com/guides/how-to-find-instagram-unfollowers-without-password/)
+
+## Portuguese (PT-BR)
+- [Vincofer Tools em Português](https://vincofer.com/pt/): Full Brazilian Portuguese version with 60+ local tools and guides.
