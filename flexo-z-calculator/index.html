@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexo Plate Z &amp; Distortion Calculator (PDF Sheet) | Vincofer Tools</title>
+  <meta name="description" content="Calculate flexography cylinder Z, repeat length, plate distortion, max repetitions, and export a clean PDF spec sheet.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="canonical" href="https://vincofer.com/flexo-z-calculator/">
+  <link rel="alternate" hreflang="en" href="https://vincofer.com/flexo-z-calculator/">
+  <link rel="alternate" hreflang="pt-BR" href="https://vincofer.com/calculadora-z-cliche/">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/config.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/logo.svg" alt="Vincofer" class="brand-logo" height="36">
+        <span class="brand-tools-tag">Tools</span>
+      </a>
+      <nav class="main-nav"><a href="../merge-pdf/">Merge PDF</a><a href="../print-dpi-bleed-calculator/">DPI & Bleed</a><a href="../color-converter/">Colors</a><a href="../#tools">All Tools</a></nav>
+      <a class="lang-switch" onclick="try{sessionStorage.setItem('vf_lang_chosen','1')}catch(e){}" href="../calculadora-z-cliche/">Português (BR)</a>
+    </div>
+  </header>
+  <main>
+    <div class="container-narrow">
+      <div class="tool-page-header">
+        <span class="tool-ribbon badge-indigo">100% Local — PDF spec generated in browser</span>
+        <h1>Flexography Z &amp; Plate Calculator</h1>
+        <p>Auto-calculates repeat length, distortion factor, max repetitions, gaps, and exports a ready-to-print PDF spec sheet.</p>
+      </div>
+      <div class="workspace-card">
+        <div id="flexo-workspace" data-locale="en">
+          <div class="progress-box">Loading calculator...</div>
+        </div>
+      </div>
+      <div class="ad-slot-wrapper" data-slot="0000000002">
+        <span class="ad-slot-label">Advertisement</span>
+        <div class="ad-slot-box"></div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Vincofer Tools</strong><p style="margin:4px 0 0;font-size:13.5px;color:var(--text-light)">Browser-based digital & print tools.</p></div>
+      <div class="footer-links"><a href="../info/about/">About</a><a href="../info/privacy-policy/">Privacy Policy</a><a href="../info/terms/">Terms</a><a href="../info/contact/">Contact</a></div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <script src="../assets/flexo.js" defer></script>
+</body>
+</html>
