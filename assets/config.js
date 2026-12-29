@@ -2,7 +2,7 @@
    VINCOFER TOOLS — CENTRAL CONFIGURATION
    To enable Google AdSense after approval:
    1. Set adsenseEnabled to true
-   2. Paste your ca-pub-XXXXXXXXXXXXXXXX ID
+   2. Paste your ca-pub-2862430799907163 ID
    3. Optionally add your ad slot IDs
    ========================================================================== */
 window.VINCOFER_CONFIG = {
@@ -12,7 +12,7 @@ window.VINCOFER_CONFIG = {
     pt: "https://vincofer.com.br"
   },
   adsenseEnabled: false,
-  adsenseClientId: "ca-pub-XXXXXXXXXXXXXXXX",
+  adsenseClientId: "ca-pub-2862430799907163",
   adSlots: {
     topBanner: "0000000001",
     bottomBanner: "0000000002"
