@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vincofer.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://vincofer.com/pt/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://vincofer.com/merge-pdf/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -47,4 +48,30 @@
   <url><loc>https://vincofer.com/info/privacidade/</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://vincofer.com/info/termos/</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
   <url><loc>https://vincofer.com/info/contato/</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://vincofer.com/image-converter/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/conversor-de-imagem/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/compress-image/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/comprimir-imagem/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/resize-image/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/redimensionar-imagem/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/qr-code-generator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/gerador-qr-code/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/pix-qr-code-generator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/gerador-qr-code-pix/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/wifi-qr-code-generator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/gerador-qr-code-wifi/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/whatsapp-qr-code/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/gerador-qr-code-whatsapp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/color-converter/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/conversor-de-cores/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/print-dpi-bleed-calculator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/calculadora-dpi-sangria/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/word-counter/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/contador-de-palavras/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/password-generator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/gerador-de-senhas/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/percentage-calculator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/calculadora-de-porcentagem/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/compound-interest-calculator/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vincofer.com/calculadora-juros-compostos/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -159,7 +159,19 @@
       wmColorLabel: "Color",
       wmOpacityLabel: "Opacity",
       wmSizeLabel: "Font size",
-      wmApplyBtn: "Apply Watermark & Download"
+      wmApplyBtn: "Apply Watermark & Download",
+      targetMissed: function (actual, target) { return "Heads up: minimum size reached is " + actual + ", still above your " + target + " target. Try splitting the PDF into fewer pages."; },
+      compressRasterNote: "Note: Local compression optimizes pages as images inside the PDF. Scanned documents shrink dramatically, while selectable text and cryptographic digital signatures are flattened.",
+      signVisualNote: "Visual signature: places your drawn or typed signature image on the page (not a cryptographic digital certificate).",
+      errEmptySig: "Please draw or type your signature before downloading.",
+      fitImageOpt: "Fit to Image Size",
+      pageWord: "Page",
+      pagesWord: "pages",
+      pageCountWord: function (n) { return n + (n === 1 ? " page" : " pages"); },
+      imgsReadyTitle: function (n) { return n + " images ready"; },
+      inkBlack: "Black Ink", inkBlue: "Blue Ink",
+      colGray: "Gray", colRed: "Red", colBlue: "Blue", colBlack: "Black",
+      loadingHeic: "Converting iPhone HEIC photo locally..."
     },
     pt: {
       selectPdf: "Selecionar arquivo(s) PDF",
@@ -225,7 +237,19 @@
       wmColorLabel: "Cor",
       wmOpacityLabel: "Transparência",
       wmSizeLabel: "Tamanho da fonte",
-      wmApplyBtn: "Aplicar Marca d'água e Baixar"
+      wmApplyBtn: "Aplicar Marca d'água e Baixar",
+      targetMissed: function (actual, target) { return "Atenção: o menor tamanho atingido foi " + actual + ", ainda acima da meta de " + target + ". Tente dividir o PDF em menos páginas."; },
+      compressRasterNote: "Aviso: a compressão local otimiza as páginas como imagens dentro do PDF. Arquivos escaneados diminuem bastante, mas textos selecionáveis e assinaturas digitais com certificado são achatados.",
+      signVisualNote: "Assinatura visual: insere a imagem da sua assinatura na página (não é certificado digital criptográfico ICP-Brasil).",
+      errEmptySig: "Desenhe ou digite sua assinatura antes de baixar o PDF.",
+      fitImageOpt: "Ajustar ao tamanho da imagem",
+      pageWord: "Página",
+      pagesWord: "páginas",
+      pageCountWord: function (n) { return n + (n === 1 ? " página" : " páginas"); },
+      imgsReadyTitle: function (n) { return n + " imagens prontas"; },
+      inkBlack: "Tinta Preta", inkBlue: "Tinta Azul",
+      colGray: "Cinza", colRed: "Vermelho", colBlue: "Azul", colBlack: "Preto",
+      loadingHeic: "Convertendo foto HEIC do iPhone localmente..."
     }
   };
 
@@ -250,6 +274,9 @@
     var savingsHtml = opts.savingsBadge
       ? '<div class="savings-pill">' + escapeHtml(opts.savingsBadge) + "</div>"
       : "";
+    if (opts.warningMsg) {
+      savingsHtml += '<div class="warning-pill">⚠️ ' + escapeHtml(opts.warningMsg) + "</div>";
+    }
     root.innerHTML =
       '<div class="result-screen">' +
       '  <div class="result-check">✓</div>' +
@@ -412,7 +439,7 @@
         renderResultScreen(root, t, color, {
           url: url,
           filename: "vincofer-" + modeName + ".pdf",
-          meta: pages.length + " pages • " + formatBytes(blob.size),
+          meta: t.pageCountWord(pages.length) + " • " + formatBytes(blob.size),
           onReset: function () { buffers = []; pages = []; errorMsg = ""; render(); }
         });
       } catch (e) {
@@ -565,7 +592,7 @@
           renderResultScreen(root, t, color, {
             url: URL.createObjectURL(blob),
             filename: base + "-extracted.pdf",
-            meta: idxs.length + " pages • " + formatBytes(blob.size),
+            meta: t.pageCountWord(idxs.length) + " • " + formatBytes(blob.size),
             onReset: function () { pdfBytes = null; thumbs = []; render(); }
           });
           return;
@@ -591,7 +618,7 @@
         renderResultScreen(root, t, color, {
           url: URL.createObjectURL(zipBlob),
           filename: base + "-split.zip",
-          meta: groups.length + " PDFs in ZIP • " + formatBytes(zipBlob.size),
+          meta: groups.length + (locale === "pt" ? " PDFs no ZIP • " : " PDFs in ZIP • ") + formatBytes(zipBlob.size),
           onReset: function () { pdfBytes = null; thumbs = []; render(); }
         });
       } catch (e) {
@@ -646,7 +673,7 @@
           ? '<div style="margin-top:16px;max-width:340px"><label class="field-label">' + escapeHtml(t.targetKbLabel) + '</label><input id="kb-in" type="number" min="100" max="50000" class="field-input" value="' + targetKb + '"></div>'
           : "") +
         "</div>" +
-        '<div class="action-footer">' +
+        '<div class="info-note">ℹ️ ' + escapeHtml(t.compressRasterNote) + '</div><div class="action-footer">' +
         '  <button id="go-comp" type="button" class="btn btn-lg btn-' + color + '">' + escapeHtml(t.compressBtn) + "</button>" +
         "</div>";
 
@@ -746,11 +773,16 @@
         var pctSaved = Math.max(0, Math.round((1 - blob.size / fileObj.size) * 100));
         var base = fileObj.name.replace(/\.pdf$/i, "");
 
+        var warnMsg = "";
+        if (mode === "target" && blob.size > targetKb * 1024) {
+          warnMsg = t.targetMissed(formatBytes(blob.size), formatBytes(targetKb * 1024));
+        }
         renderResultScreen(root, t, color, {
           url: URL.createObjectURL(blob),
           filename: base + "-compressed.pdf",
           meta: formatBytes(fileObj.size) + " → " + formatBytes(blob.size),
           savingsBadge: t.savedLabel(pctSaved),
+          warningMsg: warnMsg,
           onReset: function () { fileObj = null; pdfBytes = null; render(); }
         });
       } catch (e) {
@@ -785,6 +817,15 @@
       var blob = file;
       var lower = file.name.toLowerCase();
       if (lower.endsWith(".heic") || lower.endsWith(".heif") || file.type === "image/heic" || file.type === "image/heif") {
+        if (!window.heic2any) {
+          await new Promise(function (res, rej) {
+            var s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+            s.onload = res;
+            s.onerror = rej;
+            document.head.appendChild(s);
+          });
+        }
         var converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
         blob = Array.isArray(converted) ? converted[0] : converted;
       }
@@ -855,7 +896,7 @@
         '      <select id="sz-sel" class="field-select">' +
         '        <option value="a4"' + (pageSize === "a4" ? " selected" : "") + ">A4 (210 × 297 mm)</option>" +
         '        <option value="letter"' + (pageSize === "letter" ? " selected" : "") + ">US Letter (8.5 × 11 in)</option>" +
-        '        <option value="fit"' + (pageSize === "fit" ? " selected" : "") + ">Fit to Image Size</option>" +
+        '        <option value="fit"' + (pageSize === "fit" ? " selected" : "") + ">' + escapeHtml(t.fitImageOpt) + '</option>" +
         "      </select></div>" +
         '    <div><label class="field-label">' + escapeHtml(t.imgLayout) + '</label>' +
         '      <select id="ly-sel" class="field-select">' +
@@ -952,7 +993,7 @@
         renderResultScreen(root, t, color, {
           url: URL.createObjectURL(blob),
           filename: layout === "two-up" ? "vincofer-id-front-back.pdf" : "vincofer-images.pdf",
-          meta: doc.getPageCount() + " page(s) • " + formatBytes(blob.size),
+          meta: t.pageCountWord(doc.getPageCount()) + " • " + formatBytes(blob.size),
           onReset: function () { items = []; render(); }
         });
       } catch (e) {
@@ -1159,10 +1200,10 @@
           '  <div class="option-grid">' +
           '    <div><label class="field-label">' + escapeHtml(t.wmTextLabel) + '</label><input id="wm-txt" class="field-input" value="' + escapeHtml(wmText) + '"></div>' +
           '    <div><label class="field-label">' + escapeHtml(t.wmColorLabel) + '</label><select id="wm-col" class="field-select">' +
-          '      <option value="gray"' + (wmColor === "gray" ? " selected" : "") + ">Gray</option>" +
-          '      <option value="red"' + (wmColor === "red" ? " selected" : "") + ">Red</option>" +
-          '      <option value="blue"' + (wmColor === "blue" ? " selected" : "") + ">Blue</option>" +
-          '      <option value="black"' + (wmColor === "black" ? " selected" : "") + ">Black</option>" +
+          '      <option value="gray"' + (wmColor === "gray" ? " selected" : "") + ">' + escapeHtml(t.colGray) + '</option>" +
+          '      <option value="red"' + (wmColor === "red" ? " selected" : "") + ">' + escapeHtml(t.colRed) + '</option>" +
+          '      <option value="blue"' + (wmColor === "blue" ? " selected" : "") + ">' + escapeHtml(t.colBlue) + '</option>" +
+          '      <option value="black"' + (wmColor === "black" ? " selected" : "") + ">' + escapeHtml(t.colBlack) + '</option>" +
           "    </select></div>" +
           '    <div><label class="field-label">' + escapeHtml(t.wmOpacityLabel) + ' (<span id="op-val">' + Math.round(wmOpacity * 100) + '%</span>)</label><input id="wm-op" type="range" min="0.1" max="0.8" step="0.05" value="' + wmOpacity + '" style="width:100%"></div>' +
           '    <div><label class="field-label">' + escapeHtml(t.wmSizeLabel) + ' (<span id="sz-val">' + wmSize + '</span>)</label><input id="wm-sz" type="range" min="20" max="90" step="2" value="' + wmSize + '" style="width:100%"></div>' +
@@ -1188,7 +1229,7 @@
       // SIGN MODE UI
       var pageOpts = "";
       for (var p = 1; p <= totalPages; p++) {
-        pageOpts += '<option value="' + p + '"' + (p === targetPage ? " selected" : "") + ">Page " + p + "</option>";
+        pageOpts += '<option value="' + p + '"' + (p === targetPage ? " selected" : "") + '>' + t.pageWord + ' ' + p + '</option>";
       }
 
       root.innerHTML =
@@ -1201,7 +1242,7 @@
         '  <div class="toolbar-group" style="margin-bottom:14px">' +
         '    <button id="tab-draw" type="button" class="btn btn-sm ' + (sigTab === "draw" ? "btn-violet" : "btn-outline") + '">' + escapeHtml(t.sigDrawTab) + "</button>" +
         '    <button id="tab-type" type="button" class="btn btn-sm ' + (sigTab === "type" ? "btn-violet" : "btn-outline") + '">' + escapeHtml(t.sigTypeTab) + "</button>" +
-        '    <select id="sig-ink" class="field-select" style="width:auto;padding:7px 12px"><option value="#0f172a"' + (sigInk === "#0f172a" ? " selected" : "") + '>Black Ink</option><option value="#1d4ed8"' + (sigInk === "#1d4ed8" ? " selected" : "") + '>Blue Ink</option></select>' +
+        '    <select id="sig-ink" class="field-select" style="width:auto;padding:7px 12px"><option value="#0f172a"' + (sigInk === "#0f172a" ? " selected" : "") + '>' + escapeHtml(t.inkBlack) + '</option><option value="#1d4ed8"' + (sigInk === "#1d4ed8" ? " selected" : "") + '>' + escapeHtml(t.inkBlue) + '</option></select>' +
         (sigTab === "draw" ? '<button id="sig-clr" type="button" class="btn btn-sm btn-outline">' + escapeHtml(t.sigClear) + "</button>" : "") +
         "  </div>" +
         (sigTab === "draw"
@@ -1219,7 +1260,7 @@
         '    <div id="sig-marker" class="sig-marker" style="display:none"><img id="sig-marker-img" alt="Signature"></div>' +
         "  </div>" +
         "</div>" +
-        '<div class="action-footer"><button id="go-sign" type="button" class="btn btn-lg btn-' + color + '">' + escapeHtml(t.sigSaveBtn) + "</button></div>";
+        '<div class="info-note" style="margin-top:14px">ℹ️ ' + escapeHtml(t.signVisualNote) + '</div><div class="action-footer"><button id="go-sign" type="button" class="btn btn-lg btn-' + color + '">' + escapeHtml(t.sigSaveBtn) + "</button></div>";
 
       document.getElementById("clr-btn").addEventListener("click", function () { fileObj = null; pdfBytes = null; sigDataUrl = ""; render(); });
       document.getElementById("tab-draw").addEventListener("click", function () { sigTab = "draw"; render(); });
@@ -1352,24 +1393,35 @@
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
         var doc = await window.PDFLib.PDFDocument.load(pdfBytes);
-        var font = await doc.embedFont(window.PDFLib.StandardFonts.HelveticaBold);
-        var colMap = {
-          gray: window.PDFLib.rgb(0.45, 0.45, 0.45),
-          red: window.PDFLib.rgb(0.85, 0.12, 0.2),
-          blue: window.PDFLib.rgb(0.12, 0.35, 0.85),
-          black: window.PDFLib.rgb(0.08, 0.08, 0.08)
-        };
+        var colHex = { gray: "#737373", red: "#d91f33", blue: "#1f59d9", black: "#141414" };
         var text = (wmText || "COPY").trim();
+        var wCanvas = document.createElement("canvas");
+        var wCtx = wCanvas.getContext("2d");
+        var pxSize = wmSize * 2;
+        wCtx.font = "800 " + pxSize + "px -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif";
+        var metrics = wCtx.measureText(text);
+        wCanvas.width = Math.max(40, Math.ceil(metrics.width + 60));
+        wCanvas.height = Math.max(40, Math.ceil(pxSize * 1.6));
+        wCtx.font = "800 " + pxSize + "px -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif";
+        wCtx.fillStyle = colHex[wmColor] || colHex.gray;
+        wCtx.textAlign = "center";
+        wCtx.textBaseline = "middle";
+        wCtx.fillText(text, wCanvas.width / 2, wCanvas.height / 2);
+        var wmPng = await doc.embedPng(wCanvas.toDataURL("image/png"));
+        var drawW = wCanvas.width / 2;
+        var drawH = wCanvas.height / 2;
         var pages = doc.getPages();
         pages.forEach(function (pg) {
           var size = pg.getSize();
-          var textW = font.widthOfTextAtSize(text, wmSize);
-          pg.drawText(text, {
-            x: (size.width - textW * 0.7) / 2,
-            y: size.height / 2 - wmSize / 2,
-            size: wmSize,
-            font: font,
-            color: colMap[wmColor] || colMap.gray,
+          var maxW = size.width * 0.85;
+          var sc = drawW > maxW ? (maxW / drawW) : 1;
+          var rw = drawW * sc;
+          var rh = drawH * sc;
+          pg.drawImage(wmPng, {
+            x: (size.width - rw) / 2,
+            y: (size.height - rh) / 2,
+            width: rw,
+            height: rh,
             opacity: wmOpacity,
             rotate: window.PDFLib.degrees(35)
           });
@@ -1379,7 +1431,7 @@
         renderResultScreen(root, t, color, {
           url: URL.createObjectURL(blob),
           filename: fileObj.name.replace(/\.pdf$/i, "") + "-watermarked.pdf",
-          meta: totalPages + " pages • " + formatBytes(blob.size),
+          meta: t.pageCountWord(totalPages) + " • " + formatBytes(blob.size),
           onReset: function () { fileObj = null; pdfBytes = null; render(); }
         });
       } catch (e) { errorMsg = t.errPdf; render(); }
@@ -1387,7 +1439,9 @@
 
     async function applySignature() {
       if (!sigDataUrl) {
-        sigDataUrl = buildTypedSigDataUrl(sigTyped || "Signed", sigInk);
+        errorMsg = t.errEmptySig;
+        render();
+        return;
       }
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
@@ -1395,17 +1449,56 @@
         var pngImg = await doc.embedPng(sigDataUrl);
         var pg = doc.getPage(targetPage - 1);
         var size = pg.getSize();
-        var drawW = size.width * sigWidthPct;
+        var rot = ((pg.getRotation().angle || 0) % 360 + 360) % 360;
+        var visW = (rot === 90 || rot === 270) ? size.height : size.width;
+        var visH = (rot === 90 || rot === 270) ? size.width : size.height;
+        var drawW = visW * sigWidthPct;
         var drawH = drawW * (pngImg.height / pngImg.width);
-        var pdfX = sigX * size.width - drawW / 2;
-        var pdfY = (1 - sigY) * size.height - drawH / 2;
-        pg.drawImage(pngImg, { x: pdfX, y: pdfY, width: drawW, height: drawH });
+        var cx = sigX * visW;
+        var cy = (1 - sigY) * visH;
+        var pdfX = cx - drawW / 2;
+        var pdfY = cy - drawH / 2;
+        if (rot === 90) {
+          // Visual size is (H x W). Center in user space: x = sigY * W, y = sigX * H
+          var ucx90 = sigY * size.width;
+          var ucy90 = sigX * size.height;
+          pg.drawImage(pngImg, {
+            x: ucx90 + drawH / 2,
+            y: ucy90 - drawW / 2,
+            width: drawW,
+            height: drawH,
+            rotate: window.PDFLib.degrees(90)
+          });
+        } else if (rot === 180) {
+          var ucx180 = (1 - sigX) * size.width;
+          var ucy180 = sigY * size.height;
+          pg.drawImage(pngImg, {
+            x: ucx180 + drawW / 2,
+            y: ucy180 + drawH / 2,
+            width: drawW,
+            height: drawH,
+            rotate: window.PDFLib.degrees(180)
+          });
+        } else if (rot === 270) {
+          // Visual size is (H x W). Center in user space: x = (1 - sigY) * W, y = (1 - sigX) * H
+          var ucx270 = (1 - sigY) * size.width;
+          var ucy270 = (1 - sigX) * size.height;
+          pg.drawImage(pngImg, {
+            x: ucx270 - drawH / 2,
+            y: ucy270 + drawW / 2,
+            width: drawW,
+            height: drawH,
+            rotate: window.PDFLib.degrees(270)
+          });
+        } else {
+          pg.drawImage(pngImg, { x: pdfX, y: pdfY, width: drawW, height: drawH });
+        }
         var bytes = await doc.save();
         var blob = new Blob([bytes], { type: "application/pdf" });
         renderResultScreen(root, t, color, {
           url: URL.createObjectURL(blob),
           filename: fileObj.name.replace(/\.pdf$/i, "") + "-signed.pdf",
-          meta: totalPages + " pages • " + formatBytes(blob.size),
+          meta: t.pageCountWord(totalPages) + " • " + formatBytes(blob.size),
           onReset: function () { fileObj = null; pdfBytes = null; sigDataUrl = ""; render(); }
         });
       } catch (e) { errorMsg = t.errPdf; render(); }
