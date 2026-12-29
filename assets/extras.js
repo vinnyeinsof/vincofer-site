@@ -162,6 +162,12 @@
           (saved > 0 ? ' <span class="savings-pill">-' + saved + "%</span>" : "") +
           '  <div class="page-grid" style="margin-top:16px">' + htmlCards + "</div>" +
           "</div>";
+        _vt("process_success", { tool: "image-tool:" + mode, file_count: results.length, format: ext });
+        outEl.querySelectorAll("a[download]").forEach(function (lnk) {
+          lnk.addEventListener("click", function () {
+            _vt("file_download", { tool: "image-tool:" + mode, format: ext });
+          });
+        });
       };
     }
     render();
@@ -420,6 +426,8 @@
       a.download = "vincofer-qr-" + mode + ".png";
       a.href = cv.toDataURL("image/png");
       a.click();
+      _vt("process_success", { tool: "qr-tool:" + mode, format: "png" });
+      _vt("file_download", { tool: "qr-tool:" + mode, format: "png" });
     };
     var cpBtn = document.getElementById("qr-copy-pix");
     if (cpBtn) cpBtn.onclick = function () {
@@ -616,6 +624,7 @@
       document.getElementById("pw-len").oninput = genPw;
       ["pw-up", "pw-lo", "pw-num", "pw-sym"].forEach(function (id) { document.getElementById(id).onchange = genPw; });
       document.getElementById("pw-copy").onclick = function () {
+        _vt("process_success", { tool: "password-generator", action: "copy" });
         copyText(document.getElementById("pw-out").textContent, document.getElementById("pw-copy"), pt ? "Copiada! ✓" : "Copied! ✓");
       };
       genPw();

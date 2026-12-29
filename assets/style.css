@@ -1618,3 +1618,90 @@ textarea.field-input { resize: vertical; line-height: 1.5; }
   margin: 0 auto;
   word-break: break-word;
 }
+
+/* ==========================================================================
+   VINCOFER TOOLS v18 — GUIDES & EDITORIAL CONTENT HUB
+   ========================================================================== */
+.vf-article {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 34px 36px;
+  box-shadow: var(--shadow-sm);
+}
+.vf-article h2 {
+  margin: 28px 0 12px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+.vf-article h3 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+.vf-article p, .vf-article li {
+  color: var(--text-muted);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.vf-article ul, .vf-article ol { padding-left: 22px; margin: 10px 0 16px; }
+.vf-article li { margin-bottom: 6px; }
+.vf-cta-box {
+  margin: 24px 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+  border: 1.5px solid #c7d2fe;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.vf-cta-box strong { display: block; font-size: 16.5px; color: #1e1b4b; }
+.vf-cta-box span { display: block; font-size: 13.5px; color: #475569; margin-top: 3px; }
+.vf-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 10px;
+}
+.vf-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.vf-guide-card {
+  display: block;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+.vf-guide-card:hover {
+  border-color: #6366f1;
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+.vf-guide-card span.vf-g-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #4338ca;
+  margin-bottom: 6px;
+}
+.vf-guide-card h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+.vf-guide-card p { margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+@media (max-width: 680px) {
+  .vf-article { padding: 22px 18px; }
+}

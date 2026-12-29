@@ -352,12 +352,19 @@
 
       function onUp() { state.dragging = null; }
 
+      if (state._cleanup) { state._cleanup(); state._cleanup = null; }
       canvas.addEventListener("mousedown", onDown);
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
       canvas.addEventListener("touchstart", onDown, { passive: false });
       window.addEventListener("touchmove", onMove, { passive: false });
       window.addEventListener("touchend", onUp);
+      state._cleanup = function () {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("touchend", onUp);
+      };
 
       root.querySelectorAll(".cr-pre").forEach(function (btn) {
         btn.onclick = function () {
@@ -381,7 +388,7 @@
       document.getElementById("cr-full").onclick = function () { state.ratio = 0; state.targetW = 0; state.targetH = 0; state.crop = { x: 0, y: 0, w: 1, h: 1 }; draw(); };
       document.getElementById("cr-exact").onchange = draw;
       document.getElementById("cr-q").oninput = function (e) { document.getElementById("cr-qv").textContent = Math.round(e.target.value * 100) + "%"; };
-      document.getElementById("cr-reset").onclick = function () { state.img = null; renderDropzone(); };
+      document.getElementById("cr-reset").onclick = function () { if (state._cleanup) { state._cleanup(); state._cleanup = null; } state.img = null; renderDropzone(); };
 
       document.getElementById("cr-dl").onclick = function () {
         track("process_started", { tool: "crop-image" });
@@ -791,7 +798,9 @@
       var canvas = document.getElementById("ep-canvas");
       var overlay = document.getElementById("ep-overlay");
 
+      var renderSeq = 0;
       async function drawPage() {
+        var mySeq = ++renderSeq;
         document.getElementById("ep-pg-lbl").textContent = (pt ? "Página " : "Page ") + state.pageNum + " / " + state.numPages;
         var page = await state.pdfJsDoc.getPage(state.pageNum);
         var vp1 = page.getViewport({ scale: 1 });
@@ -800,8 +809,9 @@
         var vp = page.getViewport({ scale: scale });
         canvas.width = Math.round(vp.width);
         canvas.height = Math.round(vp.height);
+        if (mySeq !== renderSeq) return;
         await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
-        renderOverlays();
+        if (mySeq === renderSeq) renderOverlays();
       }
 
       function renderOverlays() {
@@ -855,7 +865,6 @@
           state.items.push({ page: state.pageNum, type: "whiteout", xNorm: xn, yNorm: yn, wNorm: 0.22, hNorm: 0.038, size: sz, color: "#ffffff" });
         } else {
           var txt = document.getElementById("ep-txt").value || "";
-          if (mode === "check") txt = "V"; // Clean WinAnsi check fallback or X
           if (mode === "check") txt = "✓";
           else if (mode === "cross") txt = "X";
           else if (mode === "date") {
@@ -1058,14 +1067,22 @@
       }
     };
 
-    document.getElementById("sc-stop").onclick = async function () {
+    async function stopCamera() {
       if (html5Qr && scanning) {
         try { await html5Qr.stop(); } catch (e) {}
         scanning = false;
-        document.getElementById("sc-start").style.display = "";
-        document.getElementById("sc-stop").style.display = "none";
+        var stBtn = document.getElementById("sc-start");
+        var spBtn = document.getElementById("sc-stop");
+        if (stBtn) stBtn.style.display = "";
+        if (spBtn) spBtn.style.display = "none";
       }
-    };
+    }
+    document.getElementById("sc-stop").onclick = stopCamera;
+    root.querySelectorAll(".vf-tab-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.getAttribute("data-tab") !== "cam") stopCamera();
+      });
+    });
   }
 
   /* ========================================================================
