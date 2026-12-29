@@ -455,6 +455,7 @@
 
       document.getElementById("fx-pdf-btn").onclick = async function () {
         compute(false);
+        if (window.vfTrack) window.vfTrack("process_started", { tool: "flexo-z" });
         var btn = document.getElementById("fx-pdf-btn");
         var orig = btn.textContent;
         btn.disabled = true;
@@ -598,8 +599,10 @@
           a.download = "ficha-z-" + (lastCalc.z || "trabalho") + ".pdf";
           document.body.appendChild(a);
           a.click();
+          if (window.vfTrack) { window.vfTrack("process_success", { tool: "flexo-z", format: "pdf" }); window.vfTrack("file_download", { tool: "flexo-z", format: "pdf" }); }
           setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
         } catch (err) {
+          if (window.vfTrack) window.vfTrack("process_error", { tool: "flexo-z", error_code: "pdf_failed" });
           alert(pt ? "Erro ao gerar PDF." : "Failed to generate PDF.");
         } finally {
           btn.disabled = false;
@@ -616,6 +619,6 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     var root = document.getElementById("flexo-workspace");
-    if (root) initFlexo(root);
+    if (root) { if (window.vfTrack) window.vfTrack("tool_open", { tool: "flexo-z", locale: root.getAttribute("data-locale") || "en" }); initFlexo(root); }
   });
 })();

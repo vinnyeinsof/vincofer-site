@@ -5,6 +5,8 @@
 (function () {
   "use strict";
 
+  function _vt(ev, p) { try { if (window.vfTrack) window.vfTrack(ev, p || {}); } catch (e) {} }
+
   function fmtBytes(bytes) {
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
@@ -43,6 +45,7 @@
     var pt = locale === "pt";
     var mode = preset.mode || "convert";
     var defaultFmt = preset.format || "image/webp";
+    var defaultMaxWidth = preset.maxWidth ? String(preset.maxWidth) : (mode === "resize" ? "1080" : "");
     var files = [];
 
     function render() {
@@ -61,9 +64,9 @@
         dz.ondragleave = function () { dz.classList.remove("dragover"); };
         dz.ondrop = function (e) {
           e.preventDefault(); dz.classList.remove("dragover");
-          if (e.dataTransfer.files.length) { files = Array.from(e.dataTransfer.files); render(); }
+          if (e.dataTransfer.files.length) { files = Array.from(e.dataTransfer.files); _vt("file_selected", { tool: "image-tool:" + mode, file_count: files.length }); render(); }
         };
-        inp.onchange = function () { if (inp.files.length) { files = Array.from(inp.files); render(); } };
+        inp.onchange = function () { if (inp.files.length) { files = Array.from(inp.files); _vt("file_selected", { tool: "image-tool:" + mode, file_count: files.length }); render(); } };
         return;
       }
 
@@ -83,7 +86,7 @@
         '  <div><label class="field-label">' + (pt ? "Qualidade" : "Quality") + ' (<span id="iq-v">82%</span>)</label>' +
         '    <input id="img-q" type="range" min="0.2" max="1" step="0.02" value="0.82" style="width:100%"></div>' +
         '  <div><label class="field-label">' + (pt ? "Largura máxima (px, opcional)" : "Max width (px, optional)") + '</label>' +
-        '    <input id="img-mw" type="number" class="field-input" placeholder="' + (mode === "resize" ? "1080" : (pt ? "Original" : "Original")) + '" value="' + (mode === "resize" ? "1080" : "") + '"></div>' +
+        '    <input id="img-mw" type="number" class="field-input" placeholder="' + (defaultMaxWidth || (pt ? "Original" : "Original")) + '" value="' + defaultMaxWidth + '"></div>' +
         "</div></div>" +
         '<div class="action-footer"><button id="img-go" type="button" class="btn btn-lg btn-' + color + '">' + (pt ? "Processar e Baixar" : "Process & Download") + "</button></div>" +
         '<div id="img-out"></div>';
@@ -93,6 +96,7 @@
         document.getElementById("iq-v").textContent = Math.round(e.target.value * 100) + "%";
       };
       document.getElementById("img-go").onclick = async function () {
+        _vt("process_started", { tool: "image-tool:" + mode, file_count: files.length });
         var fmt = document.getElementById("img-fmt").value;
         var q = parseFloat(document.getElementById("img-q").value);
         var mw = parseInt(document.getElementById("img-mw").value, 10) || 0;
@@ -140,6 +144,7 @@
             results.push({ name: base + "." + ext, blob: blob, url: URL.createObjectURL(blob), orig: f.size });
           }
         } catch (err) {
+          _vt("process_error", { tool: "image-tool:" + mode, error_code: "image_process_failed" });
           outEl.innerHTML = '<div class="alert-error">' + (pt ? "Erro ao processar a imagem." : "Error processing image.") + '</div>';
           return;
         }
@@ -738,6 +743,7 @@
     var color = root.getAttribute("data-color") || "indigo";
     var preset = {};
     try { preset = JSON.parse(root.getAttribute("data-preset") || "{}"); } catch (e) {}
+    _vt("tool_open", { tool: engine + (preset.mode ? ":" + preset.mode : ""), locale: locale });
 
     if (engine === "image-tool") initImageTool(root, locale, color, preset);
     else if (engine === "qr-tool") initQrTool(root, locale, color, preset);

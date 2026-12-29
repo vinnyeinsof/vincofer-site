@@ -1,13 +1,20 @@
-# Vincofer Tools (`vincofer.com`) — v16
+# Vincofer Tools (`vincofer.com`) — v17
 
-Site 100% estático (client-side, zero upload) com **110 URLs no `sitemap.xml`**, GA4 (`G-ZYLP1S9KG7`), AdSense (`ca-pub-2862430799907163`), `BingSiteAuth.xml`, `IndexNow`, `CNAME` (`vincofer.com`) e `.nojekyll`.
+Site 100% estático (client-side, zero upload) com **130 URLs no `sitemap.xml`**, GA4 com instrumentação completa de ciclo de vida (`G-ZYLP1S9KG7`), AdSense (`ca-pub-2862430799907163`), `BingSiteAuth.xml`, `IndexNow`, `CNAME` (`vincofer.com`) e `.nojekyll`.
 
-## Novidades da v16
-- **Gerador de Código de Barras 1D + Lote** (`/gerador-de-codigo-de-barras/` e `/barcode-generator/`) — 15 padrões (Code 128, EAN-13, EAN-8, UPC-A, UPC-E, GS1-128, ISBN-13, Code 39, ITF, ITF-14, MSI, Codabar, Pharmacode, EAN-5, EAN-2), rotação 0°–270°, fundo transparente, cores personalizadas, exportação **PNG (2x/3x/4x)** e **SVG vetorial puro** + modo lote até 60 códigos.
-- **+12 ferramentas completas (24 páginas EN/PT-BR):** Manipulador de Texto, Comparar Textos (Diff), Binário/Morse (áudio)/César/Base64, Roleta/Sorteio/Dado, Gerador & Validador CPF/CNPJ, UUID v4/Lorem/Timestamp, Calculadora de Dias/Dias Úteis/Idade, Pomodoro & Cronômetro, Conversor de Medidas (incl. `mm`/`in`/`pt`), Regra de 3 Simples, Etanol vs Gasolina + Viagem e Calculadora de IMC.
-- **SEO & Design:** JSON-LD completo (`SoftwareApplication` + `FAQPage` + `BreadcrumbList`), `hreflang` recíproco, CSS corrigido (`.chip`, `.seo-grid`, `.seo-box` e suite `.vf-*`), `sitemap.xml` com **110 URLs** e Health Check semanal validando JSON-LD.
-
-## Como publicar no GitHub Pages
-1. Descompacte na **raiz** do repositório `vinnyeinsof/vincofer-site` (substituindo os arquivos antigos).
-2. No Finder do macOS, pressione **`Cmd + Shift + .`** para garantir o envio da pasta oculta `.github/workflows/` e do `.nojekyll`.
-3. Após o status mudar para **Pronto** no painel do Google AdSense, edite `assets/config.js` e altere `adsenseEnabled: false` para `adsenseEnabled: true`.
+## Correções e Novidades da v17
+- **Presets corrigidos:** `heic-to-jpg-converter/` agora sai em **JPG** (`image/jpeg`), `resize-image-for-youtube-thumbnail/` sai em **1280 px** e `resize-image-for-instagram/` em **1080 px** (com `extras.js` lendo `preset.maxWidth`).
+- **CNPJ Alfanumérico (julho/2026 — IN RFB 2.229/2024):** o validador agora aceita tanto CNPJ numérico quanto alfanumérico (`[A-Z0-9]{12}[0-9]{2}`, cálculo ASCII - 48 Módulo 11), mantendo a geração numérica como padrão (com opção extra para gerar CNPJ alfanumérico de teste).
+- **GA4 completo (`window.vfTrack` em `assets/config.js`):** eventos `tool_open`, `file_selected`, `process_started`, `process_success`, `process_error` e `file_download` integrados em `app.js`, `extras.js`, `flexo.js`, `suite.js` e `v17.js` (zero envio de nomes de arquivos ou dados pessoais).
+- **Dias Úteis com Feriados Nacionais do Brasil** integrados na Calculadora de Dias (incl. Sexta-feira Santa e Consciência Negra).
+- **10 novas ferramentas bilíngues (20 páginas novas → 130 URLs):**
+  - Recortar, Girar e Espelhar Imagem (`recortar-imagem/` & `crop-image/`)
+  - Recibo Online em PDF com Valor por Extenso automático (`recibo-online/` & `receipt-generator/`)
+  - Preencher e Editar PDF (`editar-pdf/` & `edit-pdf/`)
+  - Leitor de QR Code e Código de Barras (`leitor-qr-code-codigo-de-barras/` & `qr-barcode-scanner/`)
+  - Calculadora de Horas & Ponto (`calculadora-de-horas/` & `hours-calculator/`)
+  - Meu IP & Localizar IP (`meu-ip/` & `my-ip-lookup/`)
+  - Consulta DNS via Cloudflare/Google DoH (`consulta-dns/` & `dns-lookup/`)
+  - Consulta Whois / RDAP (`consulta-whois/` & `whois-lookup/`)
+  - Gerador de Link para WhatsApp + Botão HTML & QR (`gerador-de-link-whatsapp/` & `whatsapp-link-generator/`)
+  - Não Seguidores no Instagram via Exportação Oficial Sem Senha (`nao-seguidores-instagram/` & `instagram-unfollowers-checker/`)

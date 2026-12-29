@@ -11,6 +11,8 @@
   "use strict";
 
   // Configure PDF.js worker cleanly from CDN
+  function _vt(ev, p) { try { if (window.vfTrack) window.vfTrack(ev, Object.assign({ tool: window.__vfTool || "pdf" }, p || {})); } catch (e) {} }
+
   function ensurePdfJsWorker() {
     if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -39,6 +41,7 @@
     a.download = filename;
     document.body.appendChild(a);
     a.click();
+    _vt("file_download", { format: (filename.split(".").pop() || "file").toLowerCase() });
     setTimeout(function () {
       document.body.removeChild(a);
     }, 100);
@@ -262,10 +265,11 @@
     el.addEventListener("drop", function (e) {
       e.preventDefault();
       el.classList.remove("dragover");
-      if (e.dataTransfer && e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files));
+      if (e.dataTransfer && e.dataTransfer.files.length) { _vt("file_selected", { file_count: e.dataTransfer.files.length }); onFiles(Array.from(e.dataTransfer.files)); }
     });
     input.addEventListener("change", function () {
       if (input.files && input.files.length) {
+        _vt("file_selected", { file_count: input.files.length });
         onFiles(Array.from(input.files));
         input.value = "";
       }
@@ -290,6 +294,9 @@
       '    <button id="reset-main-btn" type="button" class="btn btn-outline">↻ ' + escapeHtml(t.anotherBtn) + "</button>" +
       "  </div>" +
       "</div>";
+    _vt("process_success", { format: (opts.filename ? opts.filename.split(".").pop() : "pdf") });
+    var dlBtn = document.getElementById("dl-main-btn");
+    if (dlBtn) dlBtn.addEventListener("click", function () { _vt("file_download", { format: (opts.filename ? opts.filename.split(".").pop() : "pdf") }); });
     document.getElementById("reset-main-btn").addEventListener("click", function () {
       if (opts.url) URL.revokeObjectURL(opts.url);
       opts.onReset();
@@ -410,12 +417,13 @@
           }
         }
       } catch (e) {
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
       }
       render();
     }
 
     async function buildOutput() {
+      _vt("process_started");
       if (!pages.length) return;
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
@@ -445,7 +453,7 @@
           onReset: function () { buffers = []; pages = []; errorMsg = ""; render(); }
         });
       } catch (e) {
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
         render();
       }
     }
@@ -572,12 +580,13 @@
         rangeText = count > 1 ? ("1-" + Math.ceil(count / 2) + ", " + (Math.ceil(count / 2) + 1) + "-" + count) : "1";
       } catch (e) {
         pdfBytes = null;
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
       }
       render();
     }
 
     async function runSplit() {
+      _vt("process_started");
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
         var srcDoc = await window.PDFLib.PDFDocument.load(pdfBytes);
@@ -624,7 +633,7 @@
           onReset: function () { pdfBytes = null; thumbs = []; render(); }
         });
       } catch (e) {
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
         render();
       }
     }
@@ -703,7 +712,7 @@
         pdfBytes = new Uint8Array(await fileObj.arrayBuffer());
       } catch (e) {
         fileObj = null;
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
       }
       render();
     }
@@ -732,6 +741,7 @@
     }
 
     async function runCompress() {
+      _vt("process_started");
       root.innerHTML =
         '<div class="progress-box">' +
         '  <strong id="comp-status">' + escapeHtml(t.processing) + "</strong>" +
@@ -788,7 +798,7 @@
           onReset: function () { fileObj = null; pdfBytes = null; render(); }
         });
       } catch (e) {
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
         render();
       }
     }
@@ -940,12 +950,13 @@
           items.push(item);
         }
       } catch (e) {
-        errorMsg = t.errImg;
+        errorMsg = t.errImg; _vt("process_error", { error_code: "image_error" });
       }
       render();
     }
 
     async function buildPdfFromImages() {
+      _vt("process_started");
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
         var doc = await window.PDFLib.PDFDocument.create();
@@ -999,7 +1010,7 @@
           onReset: function () { items = []; render(); }
         });
       } catch (e) {
-        errorMsg = t.errImg;
+        errorMsg = t.errImg; _vt("process_error", { error_code: "image_error" });
         render();
       }
     }
@@ -1095,11 +1106,12 @@
       try {
         fileObj = files[0];
         pdfBytes = new Uint8Array(await fileObj.arrayBuffer());
-      } catch (e) { fileObj = null; errorMsg = t.errPdf; }
+      } catch (e) { fileObj = null; errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" }); }
       render();
     }
 
     async function runConvert() {
+      _vt("process_started");
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
         ensurePdfJsWorker();
@@ -1129,7 +1141,7 @@
         }
         render();
       } catch (e) {
-        errorMsg = t.errPdf;
+        errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" });
         render();
       }
     }
@@ -1414,11 +1426,12 @@
         var doc = await window.PDFLib.PDFDocument.load(pdfBytes);
         totalPages = doc.getPageCount();
         targetPage = 1;
-      } catch (e) { fileObj = null; errorMsg = t.errPdf; }
+      } catch (e) { fileObj = null; errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" }); }
       render();
     }
 
     async function applyWatermark() {
+      _vt("process_started");
       root.innerHTML = '<div class="progress-box"><strong>' + escapeHtml(t.processing) + "</strong></div>";
       try {
         var doc = await window.PDFLib.PDFDocument.load(pdfBytes);
@@ -1463,10 +1476,11 @@
           meta: t.pageCountWord(totalPages) + " • " + formatBytes(blob.size),
           onReset: function () { fileObj = null; pdfBytes = null; render(); }
         });
-      } catch (e) { errorMsg = t.errPdf; render(); }
+      } catch (e) { errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" }); render(); }
     }
 
     async function applySignature() {
+      _vt("process_started");
       if (!sigDataUrl) {
         errorMsg = t.errEmptySig;
         render();
@@ -1530,7 +1544,7 @@
           meta: t.pageCountWord(totalPages) + " • " + formatBytes(blob.size),
           onReset: function () { fileObj = null; pdfBytes = null; sigDataUrl = ""; render(); }
         });
-      } catch (e) { errorMsg = t.errPdf; render(); }
+      } catch (e) { errorMsg = t.errPdf; _vt("process_error", { error_code: "pdf_error" }); render(); }
     }
 
     render();
@@ -1547,6 +1561,8 @@
     var color = root.getAttribute("data-color") || "rose";
     var preset = {};
     try { preset = JSON.parse(root.getAttribute("data-preset") || "{}"); } catch (e) {}
+    window.__vfTool = engine;
+    _vt("tool_open", { tool: engine, locale: locale });
 
     if (engine === "merge-organize") initMergeOrganize(root, locale, color, preset);
     else if (engine === "split") initSplit(root, locale, color, preset);

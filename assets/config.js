@@ -53,3 +53,12 @@ window.VINCOFER_CONFIG = {
     });
   });
 })();
+
+// Centralized privacy-safe GA4 lifecycle tracker (never sends filenames or user content)
+window.vfTrack = function (eventName, params) {
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params || {});
+    }
+  } catch (e) {}
+};

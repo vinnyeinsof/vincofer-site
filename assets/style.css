@@ -1564,3 +1564,57 @@ textarea.field-input { resize: vertical; line-height: 1.5; }
   .vf-r3-grid { grid-template-columns: 1fr; }
   .vf-r3-arrow { padding: 0; }
 }
+
+/* ==========================================================================
+   VINCOFER TOOLS v17 — CROP, RECEIPT, PDF EDIT, SCANNER & WHATSAPP
+   ========================================================================== */
+.vf-crop-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0f172a;
+  border-radius: 14px;
+  padding: 12px;
+  overflow: hidden;
+  touch-action: none;
+}
+.vf-crop-stage canvas { cursor: crosshair; max-width: 100%; border-radius: 6px; }
+.cr-pre.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.vf-receipt-box {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 18px;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+.vf-pdf-stage {
+  display: flex;
+  justify-content: center;
+  background: #e2e8f0;
+  border-radius: 14px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.vf-pdf-canvas-wrap {
+  position: relative;
+  display: inline-block;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+  cursor: crosshair;
+  background: #ffffff;
+}
+.vf-pdf-canvas-wrap canvas { display: block; max-width: 100%; }
+#ep-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.vf-wa-bubble {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #14532d;
+  border-radius: 14px 14px 14px 4px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 320px;
+  margin: 0 auto;
+  word-break: break-word;
+}

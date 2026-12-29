@@ -401,6 +401,7 @@
         svgEl.innerHTML = "";
         errEl.textContent = (pt ? "Código inválido para o padrão " : "Invalid value for ") + def.label + ". " + (pt ? def.hintPt : def.hintEn);
         errEl.style.display = "block";
+        track("process_error", { tool: "barcode", error_code: "invalid_value" });
       }
     }
 
@@ -430,7 +431,7 @@
     });
     document.getElementById("bc-gen").addEventListener("click", function () {
       render();
-      track("tool_generate", { tool: "barcode", format: fmtEl.value });
+      track("process_started", { tool: "barcode", format: fmtEl.value }); track("process_success", { tool: "barcode", format: fmtEl.value });
     });
 
     document.getElementById("bc-dl-svg").addEventListener("click", function () {
@@ -530,7 +531,7 @@
         }
         out.appendChild(card);
       });
-      track("tool_generate", { tool: "barcode_batch", count: lines.length });
+      track("process_started", { tool: "barcode_batch" }); track("process_success", { tool: "barcode_batch", count: lines.length });
     });
 
     document.getElementById("bc-batch-print").addEventListener("click", function () {
@@ -640,7 +641,7 @@
         else if (act === "spaces") ta.value = v.replace(/[ \t]+/g, " ").replace(/^\s+|\s+$/gm, "");
         else if (act === "accents") ta.value = v.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         updateStats();
-        track("tool_generate", { tool: "text_tools", action: act });
+        track("process_success", { tool: "text_tools", action: act });
       });
     });
 
@@ -750,7 +751,7 @@
         '<span style="color:#be123c"><strong>-' + removed + "</strong> " + (pt ? "removidas" : "removed") + "</span>" +
         "<span><strong>" + same + "</strong> " + (pt ? "iguais" : "unchanged") + "</span>";
       document.getElementById("df-out").innerHTML = html;
-      track("tool_generate", { tool: "compare_texts" });
+      track("process_started", { tool: "compare_texts" }); track("process_success", { tool: "compare_texts" });
     }
 
     document.getElementById("df-run").addEventListener("click", runDiff);
@@ -1041,7 +1042,7 @@
             items.splice(idx, 1);
             document.getElementById("rw-list").value = items.join("\n");
           }
-          track("tool_generate", { tool: "random_wheel" });
+          track("process_success", { tool: "random_wheel" });
         }
       }
       requestAnimationFrame(frame);
@@ -1150,17 +1151,36 @@
       var d2 = 11 - (sum % 11); if (d2 >= 10) d2 = 0;
       return d2 === parseInt(s[10], 10);
     }
+    function genCnpjAlpha(mask) {
+      var chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      var body = [];
+      for (var i = 0; i < 8; i++) body.push(chars[rnd(chars.length)]);
+      body.push("0", "0", "0", "1");
+      var vals = body.map(function (c) { return c.charCodeAt(0) - 48; });
+      var w1 = [5,4,3,2,9,8,7,6,5,4,3,2], s1 = 0;
+      for (var i1 = 0; i1 < 12; i1++) s1 += vals[i1] * w1[i1];
+      var r1 = s1 % 11; var d1 = r1 < 2 ? 0 : 11 - r1;
+      vals.push(d1); body.push(String(d1));
+      var w2 = [6,5,4,3,2,9,8,7,6,5,4,3,2], s2 = 0;
+      for (var i2 = 0; i2 < 13; i2++) s2 += vals[i2] * w2[i2];
+      var r2 = s2 % 11; var d2 = r2 < 2 ? 0 : 11 - r2;
+      body.push(String(d2));
+      var raw = body.join("");
+      return mask ? raw.replace(/^([A-Z0-9]{2})([A-Z0-9]{3})([A-Z0-9]{3})([A-Z0-9]{4})(\d{2})$/, "$1.$2.$3/$4-$5") : raw;
+    }
     function validCnpj(str) {
-      var s = str.replace(/\D/g, "");
-      if (s.length !== 14 || /^(\d)\1+$/.test(s)) return false;
+      var s = String(str || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (s.length !== 14) return false;
+      if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(s)) return false;
+      if (/^([A-Z0-9])\1{13}$/.test(s)) return false;
       var w1 = [5,4,3,2,9,8,7,6,5,4,3,2], sum = 0;
-      for (var i = 0; i < 12; i++) sum += parseInt(s[i], 10) * w1[i];
+      for (var i = 0; i < 12; i++) sum += (s.charCodeAt(i) - 48) * w1[i];
       var d1 = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-      if (d1 !== parseInt(s[12], 10)) return false;
+      if (d1 !== (s.charCodeAt(12) - 48)) return false;
       var w2 = [6,5,4,3,2,9,8,7,6,5,4,3,2]; sum = 0;
-      for (var j = 0; j < 13; j++) sum += parseInt(s[j], 10) * w2[j];
+      for (var j = 0; j < 13; j++) sum += (s.charCodeAt(j) - 48) * w2[j];
       var d2 = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-      return d2 === parseInt(s[13], 10);
+      return d2 === (s.charCodeAt(13) - 48);
     }
 
     root.innerHTML =
@@ -1170,7 +1190,7 @@
       "</div>" +
       '<div class="vf-tab-pane" data-pane="gen">' +
       '  <div class="option-grid">' +
-      '    <div><label class="field-label">' + (pt ? "Tipo" : "Document Type") + '</label><select id="br-type" class="field-input"><option value="cpf">CPF (11 dígitos)</option><option value="cnpj">CNPJ (14 dígitos)</option></select></div>' +
+      '    <div><label class="field-label">' + (pt ? "Tipo" : "Document Type") + '</label><select id="br-type" class="field-input"><option value="cpf">CPF (11 dígitos)</option><option value="cnpj">CNPJ Numérico (14 dígitos)</option><option value="cnpj-alpha">CNPJ Alfanumérico (novo padrão 2026)</option></select></div>' +
       '    <div><label class="field-label">' + (pt ? "Quantidade" : "Quantity") + '</label><input id="br-qty" type="number" min="1" max="50" value="5" class="field-input"></div>' +
       '    <div style="display:flex;align-items:flex-end"><label class="vf-check"><input id="br-mask" type="checkbox" checked> ' + (pt ? "Com pontuação (máscara)" : "Formatted with punctuation") + "</label></div>" +
       "  </div>" +
@@ -1183,7 +1203,7 @@
       "</div>" +
       '<div class="vf-tab-pane" data-pane="val" style="display:none">' +
       '  <label class="field-label">' + (pt ? "Digite o CPF ou CNPJ para validar" : "Enter CPF or CNPJ to validate") + "</label>" +
-      '  <div style="display:flex;gap:10px"><input id="br-v-in" class="field-input" placeholder="000.000.000-00"><button type="button" id="br-v-btn" class="btn btn-' + color + '">' + (pt ? "Validar" : "Validate") + "</button></div>" +
+      '  <div style="display:flex;gap:10px"><input id="br-v-in" class="field-input" placeholder="000.000.000-00 ou 12.ABC.345/01DE-35"><button type="button" id="br-v-btn" class="btn btn-' + color + '">' + (pt ? "Validar" : "Validate") + "</button></div>" +
       '  <div id="br-v-res" class="vf-result-box" style="margin-top:12px;display:none"></div>' +
       "</div>";
 
@@ -1194,24 +1214,29 @@
       var q = Math.min(50, Math.max(1, parseInt(document.getElementById("br-qty").value, 10) || 1));
       var m = document.getElementById("br-mask").checked;
       var arr = [];
-      for (var i = 0; i < q; i++) arr.push(t === "cpf" ? genCpf(m) : genCnpj(m));
+      for (var i = 0; i < q; i++) arr.push(t === "cpf" ? genCpf(m) : (t === "cnpj-alpha" ? genCnpjAlpha(m) : genCnpj(m)));
       document.getElementById("br-out").value = arr.join("\n");
     }
-    document.getElementById("br-gen").onclick = function () { runGen(); track("tool_generate", { tool: "cpf_cnpj" }); };
+    document.getElementById("br-gen").onclick = function () { runGen(); track("process_success", { tool: "cpf_cnpj" }); };
     document.getElementById("br-cp").onclick = function () { copyText(document.getElementById("br-out").value, this, pt ? "Copiado!" : "Copied!"); };
     document.getElementById("br-v-btn").onclick = function () {
       var v = document.getElementById("br-v-in").value;
-      var digits = v.replace(/\D/g, "");
+      var cleaned = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
       var res = document.getElementById("br-v-res");
       res.style.display = "block";
-      if (digits.length === 11) {
-        var ok = validCpf(digits);
+      if (/^\d{11}$/.test(cleaned)) {
+        var ok = validCpf(cleaned);
+        track("process_success", { tool: "cpf_cnpj_validate", type: "cpf" });
         res.innerHTML = ok ? '<strong style="color:#047857">✓ ' + (pt ? "CPF matematicamente VÁLIDO" : "Mathematically VALID CPF") + "</strong>" : '<strong style="color:#be123c">✕ ' + (pt ? "CPF INVÁLIDO" : "INVALID CPF") + "</strong>";
-      } else if (digits.length === 14) {
-        var ok2 = validCnpj(digits);
-        res.innerHTML = ok2 ? '<strong style="color:#047857">✓ ' + (pt ? "CNPJ matematicamente VÁLIDO" : "Mathematically VALID CNPJ") + "</strong>" : '<strong style="color:#be123c">✕ ' + (pt ? "CNPJ INVÁLIDO" : "INVALID CNPJ") + "</strong>";
+      } else if (cleaned.length === 14) {
+        var isAlpha = /[A-Z]/.test(cleaned.slice(0, 12));
+        var ok2 = validCnpj(cleaned);
+        track("process_success", { tool: "cpf_cnpj_validate", type: isAlpha ? "cnpj_alpha" : "cnpj" });
+        var tag = isAlpha ? (pt ? " (Alfanumérico 2026)" : " (Alphanumeric 2026)") : "";
+        res.innerHTML = ok2 ? '<strong style="color:#047857">✓ ' + (pt ? "CNPJ" + tag + " matematicamente VÁLIDO" : "Mathematically VALID CNPJ" + tag) + "</strong>" : '<strong style="color:#be123c">✕ ' + (pt ? "CNPJ" + tag + " INVÁLIDO" : "INVALID CNPJ" + tag) + "</strong>";
       } else {
-        res.innerHTML = '<strong style="color:#b45309">' + (pt ? "Informe 11 dígitos (CPF) ou 14 dígitos (CNPJ)." : "Enter 11 digits (CPF) or 14 digits (CNPJ).") + "</strong>";
+        track("process_error", { tool: "cpf_cnpj_validate", error_code: "bad_length" });
+        res.innerHTML = '<strong style="color:#b45309">' + (pt ? "Informe 11 dígitos (CPF) ou 14 caracteres (CNPJ numérico ou alfanumérico, ex: 12.ABC.345/01DE-35)." : "Enter 11 digits (CPF) or 14 characters (numeric or 2026 alphanumeric CNPJ, e.g. 12.ABC.345/01DE-35).") + "</strong>";
       }
     };
     runGen();
@@ -1325,7 +1350,9 @@
       '    <div><label class="field-label">' + (pt ? "Data Inicial" : "Start Date") + '</label><input id="dt-d1" type="date" class="field-input" value="' + todayStr + '"></div>' +
       '    <div><label class="field-label">' + (pt ? "Data Final" : "End Date") + '</label><input id="dt-d2" type="date" class="field-input" value="2027-01-31"></div>' +
       "  </div>" +
+      '  <div style="margin-top:8px"><label class="vf-check"><input type="checkbox" id="dt-brhol" ' + (pt ? "checked" : "") + '> ' + (pt ? "Descontar feriados nacionais do Brasil (incl. Sexta-feira Santa e Consciência Negra)" : "Exclude Brazilian national holidays (incl. Good Friday)") + "</label></div>" +
       '  <div id="dt-diff-out" class="fx-result-bar" style="margin-top:16px"></div>' +
+      '  <div id="dt-hol-list" class="vf-hint" style="margin-top:8px"></div>' +
       "</div>" +
       '<div class="vf-tab-pane" data-pane="add" style="display:none">' +
       '  <div class="option-grid">' +
@@ -1349,25 +1376,63 @@
       return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
     }
 
+    function brHolidaysForYear(y) {
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+      var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      var h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+      var l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      var mo = Math.floor((h + l - 7 * m + 114) / 31), dy = ((h + l - 7 * m + 114) % 31) + 1;
+      var easter = new Date(y, mo - 1, dy);
+      function key(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+      var gf = new Date(easter); gf.setDate(easter.getDate() - 2);
+      var map = {};
+      map[y + "-01-01"] = pt ? "Confraternização Universal" : "New Year's Day";
+      map[key(gf)] = pt ? "Sexta-feira Santa" : "Good Friday";
+      map[y + "-04-21"] = "Tiradentes";
+      map[y + "-05-01"] = pt ? "Dia do Trabalho" : "Labor Day";
+      map[y + "-09-07"] = pt ? "Independência do Brasil" : "Independence Day";
+      map[y + "-10-12"] = pt ? "Nossa Sra. Aparecida" : "Our Lady of Aparecida";
+      map[y + "-11-02"] = pt ? "Finados" : "All Souls' Day";
+      map[y + "-11-15"] = pt ? "Proclamação da República" : "Republic Day";
+      map[y + "-11-20"] = pt ? "Consciência Negra" : "Black Awareness Day";
+      map[y + "-12-25"] = pt ? "Natal" : "Christmas";
+      return map;
+    }
+
     function calcDiff() {
       var v1 = document.getElementById("dt-d1").value, v2 = document.getElementById("dt-d2").value;
       if (!v1 || !v2) return;
       var d1 = parseLocal(v1), d2 = parseLocal(v2);
       if (d2 < d1) { var t = d1; d1 = d2; d2 = t; }
+      var useHol = document.getElementById("dt-brhol") && document.getElementById("dt-brhol").checked;
+      var holCache = {};
+      if (useHol) {
+        for (var y = d1.getFullYear(); y <= d2.getFullYear(); y++) Object.assign(holCache, brHolidaysForYear(y));
+      }
       var totalDays = Math.round((d2 - d1) / 86400000);
-      var biz = 0, cur = new Date(d1);
+      var biz = 0, cur = new Date(d1), skippedHols = [];
       while (cur < d2) {
         var day = cur.getDay();
-        if (day !== 0 && day !== 6) biz++;
+        var k = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
+        if (day !== 0 && day !== 6) {
+          if (useHol && holCache[k]) skippedHols.push(k.split("-").reverse().join("/") + " (" + holCache[k] + ")");
+          else biz++;
+        }
         cur.setDate(cur.getDate() + 1);
       }
       var weeks = (totalDays / 7).toFixed(1);
       var months = (totalDays / 30.4375).toFixed(1);
       document.getElementById("dt-diff-out").innerHTML =
         '<div class="fx-result-pill"><strong>' + totalDays + "</strong><span>" + (pt ? "Dias corridos" : "Calendar Days") + "</span></div>" +
-        '<div class="fx-result-pill"><strong>' + biz + "</strong><span>" + (pt ? "Dias úteis (Seg–Sex)" : "Business Days") + "</span></div>" +
+        '<div class="fx-result-pill"><strong>' + biz + "</strong><span>" + (useHol ? (pt ? "Dias úteis (c/ feriados)" : "Business Days (ex. BR hol.)") : (pt ? "Dias úteis (Seg–Sex)" : "Business Days")) + "</span></div>" +
         '<div class="fx-result-pill"><strong>' + weeks + "</strong><span>" + (pt ? "Semanas" : "Weeks") + "</span></div>" +
         '<div class="fx-result-pill"><strong>' + months + "</strong><span>" + (pt ? "Meses aprox." : "Approx. Months") + "</span></div>";
+      var hlEl = document.getElementById("dt-hol-list");
+      if (hlEl) {
+        hlEl.innerHTML = (useHol && skippedHols.length)
+          ? "<strong>" + (pt ? "Feriados úteis descontados (" : "Weekday holidays excluded (") + skippedHols.length + "):</strong> " + esc(skippedHols.slice(0, 12).join(" • ")) + (skippedHols.length > 12 ? " ..." : "")
+          : "";
+      }
     }
 
     function calcAdd() {
@@ -1401,7 +1466,7 @@
         '<div class="fx-result-pill"><strong>' + toNext + "d</strong><span>" + (pt ? "Próx. aniversário" : "Next Birthday") + "</span></div>";
     }
 
-    ["dt-d1", "dt-d2"].forEach(function (id) { document.getElementById(id).oninput = calcDiff; });
+    ["dt-d1", "dt-d2", "dt-brhol"].forEach(function (id) { var el = document.getElementById(id); if (el) { el.oninput = calcDiff; el.onchange = calcDiff; } });
     ["dt-base", "dt-op", "dt-days"].forEach(function (id) { document.getElementById(id).oninput = calcAdd; });
     document.getElementById("dt-dob").oninput = calcAge;
     calcDiff(); calcAdd(); calcAge();
